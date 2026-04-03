@@ -1,0 +1,3143 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>Интеллект-карта – План ЕГЭ</title>
+  <style>
+    /* --- БАЗОВЫЕ ПЕРЕМЕННЫЕ И ТЕМЫ --- */
+    :root {
+      --bg-main: #f8fafc;
+      --bg-surface: #ffffff;
+      --bg-splash: #ffffff;
+      --bg-bank: #f1f5f9;
+      --text-main: #0f172a;
+      --text-muted: #475569;
+      --accent: #2563eb;
+      --accent-hover: #1d4ed8;
+      --success: #10b981;
+      --success-bg: #d1fae5;
+      --error: #ef4444;
+      --error-bg: #fee2e2;
+      --border: #e2e8f0;
+      --line-color: #cbd5e1;
+      
+      --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+      --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+      --shadow-top: 0 -4px 10px rgba(0, 0, 0, 0.05);
+      --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+      
+      --radius-lg: 16px;
+      --radius-md: 12px;
+      --radius-sm: 8px;
+    }
+
+    [data-theme="dark"] {
+      --bg-main: #0f172a;
+      --bg-surface: #1e293b;
+      --bg-splash: #0f172a;
+      --bg-bank: #0f172a;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --accent: #3b82f6;
+      --accent-hover: #60a5fa;
+      --success: #10b981;
+      --success-bg: rgba(16, 185, 129, 0.15);
+      --error: #ef4444;
+      --error-bg: rgba(239, 68, 68, 0.15);
+      --border: #334155;
+      --line-color: #475569;
+      
+      --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.5);
+      --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.5);
+      --shadow-top: 0 -4px 10px rgba(0, 0, 0, 0.3);
+      --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.5);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      background-color: var(--bg-main);
+      color: var(--text-main);
+      line-height: 1.4;
+      height: 100dvh;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      transition: background-color 0.3s ease, color 0.3s ease;
+    }
+
+    svg {
+      width: 1.25rem;
+      height: 1.25rem;
+      fill: currentColor;
+      flex-shrink: 0;
+    }
+
+    /* --- СТАРТОВЫЙ ЭКРАН --- */
+    #splash-screen {
+      position: fixed;
+      inset: 0;
+      background-color: var(--bg-splash);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      z-index: 9999;
+      padding: 2rem;
+      text-align: center;
+      transition: opacity 0.5s ease, visibility 0.5s ease;
+    }
+    #splash-screen.hidden {
+      opacity: 0;
+      visibility: hidden;
+    }
+    .splash-icon {
+      width: 80px;
+      height: 80px;
+      color: var(--accent);
+      margin-bottom: 1.5rem;
+    }
+    .splash-title {
+      font-size: clamp(1.5rem, 6vw, 2.5rem);
+      font-weight: 800;
+      margin-bottom: 1rem;
+      word-break: break-word;
+      hyphens: auto;
+    }
+    .splash-desc {
+      font-size: clamp(0.95rem, 3vw, 1.1rem);
+      color: var(--text-muted);
+      margin-bottom: 2.5rem;
+      max-width: 500px;
+      line-height: 1.5;
+    }
+    .btn-start {
+      background-color: var(--accent);
+      color: #ffffff;
+      border: none;
+      padding: 1rem 3rem;
+      font-size: 1.1rem;
+      font-weight: 700;
+      border-radius: 99px;
+      cursor: pointer;
+      box-shadow: var(--shadow-md);
+      animation: pulse 2s infinite;
+      transition: transform 0.2s ease;
+    }
+    .btn-start:active { transform: scale(0.95); }
+
+    @keyframes pulse {
+      0% { box-shadow: 0 0 0 0 rgba(37, 99, 235, 0.4); }
+      70% { box-shadow: 0 0 0 15px rgba(37, 99, 235, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(37, 99, 235, 0); }
+    }
+
+    [data-theme="dark"] .btn-start { animation: pulse-dark 2s infinite; }
+    @keyframes pulse-dark {
+      0% { box-shadow: 0 0 0 0 rgba(59, 130, 246, 0.4); }
+      70% { box-shadow: 0 0 0 15px rgba(59, 130, 246, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(59, 130, 246, 0); }
+    }
+
+    /* --- ОСНОВНОЙ ИНТЕРФЕЙС --- */
+    #app-ui {
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 0.5s ease 0.2s, visibility 0.5s ease 0.2s;
+    }
+    #app-ui.visible {
+      opacity: 1;
+      visibility: visible;
+    }
+
+    /* Шапка */
+    .header {
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: env(safe-area-inset-top, 15px) 15px 10px;
+      background-color: var(--bg-surface);
+      border-bottom: 1px solid var(--border);
+      z-index: 10;
+    }
+    .header-title-box {
+      flex: 1;
+      min-width: 0;
+      margin-right: 10px;
+    }
+    .header-title {
+      font-size: 1.1rem;
+      font-weight: 800;
+      color: var(--text-main);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .header-subtitle {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      font-weight: 600;
+      margin-top: 2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .header-controls {
+      display: flex;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+    .btn-icon {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      color: var(--text-main);
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      box-shadow: var(--shadow-sm);
+      flex-shrink: 0;
+    }
+    .btn-icon:active { transform: scale(0.9); }
+    .btn-blue {
+      background-color: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+    }
+    .btn-blue svg { stroke: #fff; fill: none; }
+    
+    .btn-nav-plan {
+      background-color: var(--accent-soft);
+      color: var(--accent);
+      border-color: var(--accent);
+    }
+
+    /* Инструкция и переключатель режима */
+    .instruction-bar {
+      background-color: var(--accent-soft);
+      color: var(--accent);
+      padding: 10px 15px;
+      flex-shrink: 0;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      flex-direction: row;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      transition: padding 0.3s ease;
+    }
+    .instruction-bar.compact {
+      padding: 6px 15px;
+      justify-content: center;
+    }
+    
+    .instruction-text {
+      flex: 1;
+      font-size: 0.9rem;
+      font-weight: 600;
+      text-align: left;
+      transition: opacity 0.3s ease, max-height 0.3s ease, margin 0.3s ease;
+      max-height: 50px;
+      overflow: hidden;
+      opacity: 1;
+    }
+    .instruction-text.hidden {
+      display: none; 
+    }
+    
+    .mode-toggle {
+      display: inline-flex;
+      background: rgba(255, 255, 255, 0.6);
+      border-radius: 99px;
+      padding: 3px;
+      flex-shrink: 0;
+      margin: 0 auto;
+    }
+    [data-theme="dark"] .mode-toggle {
+      background: rgba(0, 0, 0, 0.3);
+    }
+    .mode-btn {
+      padding: 4px 12px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      border-radius: 99px;
+      cursor: pointer;
+      color: var(--accent);
+      transition: all 0.2s;
+      user-select: none;
+    }
+    .mode-btn.active {
+      background: var(--accent);
+      color: #fff;
+      box-shadow: var(--shadow-sm);
+    }
+
+    @media (max-width: 500px) {
+      .instruction-bar:not(.compact) {
+        flex-direction: column;
+        align-items: stretch;
+        text-align: center;
+      }
+      .instruction-text {
+        text-align: center;
+      }
+      .mode-toggle {
+        justify-content: center;
+        align-self: center;
+      }
+    }
+
+    /* --- РАБОЧАЯ ЗОНА: ДЕРЕВО ПЛАНА --- */
+    .workspace {
+      flex: 1;
+      overflow-y: auto;
+      padding: 20px 15px 40px;
+      -webkit-overflow-scrolling: touch;
+      position: relative;
+    }
+
+    .tree-root {
+      background-color: var(--text-main);
+      color: var(--bg-surface);
+      padding: 12px 20px;
+      border-radius: var(--radius-md);
+      font-weight: 800;
+      font-size: 1.1rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 10px;
+      box-shadow: var(--shadow-md);
+      position: relative;
+      z-index: 2;
+    }
+
+    /* Кнопки справки (Tooltips) */
+    .info-toggle {
+      background: rgba(255, 255, 255, 0.2);
+      border: none;
+      color: inherit;
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      flex-shrink: 0;
+    }
+    .tree-root .info-toggle { color: var(--bg-surface); }
+    .category-title .info-toggle { background: var(--accent-soft); color: var(--accent); }
+    .slot-content .info-toggle { background: var(--accent-soft); color: var(--accent); margin-left: 10px; }
+    
+    .info-toggle:hover, .info-toggle:active {
+      transform: scale(1.1);
+      background: var(--accent);
+      color: #fff;
+    }
+    .info-toggle svg { width: 16px; height: 16px; }
+
+    /* Панель с текстом справки */
+    .info-panel {
+      display: none;
+      background-color: var(--bg-surface);
+      color: var(--text-main);
+      padding: 14px 20px;
+      font-size: 0.95rem;
+      border-radius: var(--radius-md);
+      margin-bottom: 15px;
+      border-left: 4px solid var(--accent);
+      box-shadow: var(--shadow-lg);
+      animation: fadeInDown 0.2s ease;
+      max-width: 600px;
+      line-height: 1.5;
+    }
+    .info-panel.active { display: block; }
+    .info-panel.root-info { margin-left: 20px; background-color: var(--accent-soft); }
+    .tree-category .info-panel { margin-left: 25px; position: relative; z-index: 2; }
+    .category-title-wrapper .info-panel { margin-left: 0; margin-top: 5px; }
+
+    @keyframes fadeInDown {
+      from { opacity: 0; transform: translateY(-5px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .tree-container {
+      position: relative;
+      margin-left: 20px;
+      padding-left: 20px;
+      border-left: 2px solid var(--line-color);
+    }
+
+    .tree-category {
+      position: relative;
+      margin-bottom: 25px;
+    }
+    .tree-category::before {
+      content: '';
+      position: absolute;
+      left: -20px;
+      top: 15px;
+      width: 20px;
+      height: 2px;
+      background-color: var(--line-color);
+    }
+
+    /* Маскировка лишних "хвостов" вертикальных линий */
+    .tree-category:last-child::after {
+      content: '';
+      position: absolute;
+      left: -22px;
+      top: 17px;
+      bottom: -200px;
+      width: 6px;
+      background-color: var(--bg-main);
+    }
+    
+    .slot-wrapper:last-child::after {
+      content: '';
+      position: absolute;
+      left: -27px;
+      top: calc(50% + 1px);
+      bottom: -100px;
+      width: 6px;
+      background-color: var(--bg-main);
+    }
+
+    .category-title {
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border);
+      padding: 8px 16px;
+      border-radius: var(--radius-md);
+      font-weight: 700;
+      font-size: 1rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 10px;
+      color: var(--text-main);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .category-title-wrapper {
+      position: relative;
+      z-index: 2;
+      margin-bottom: 10px;
+    }
+
+    .slots-container {
+      padding-left: 25px;
+      position: relative;
+      border-left: 2px solid var(--line-color);
+      margin-left: 15px;
+    }
+
+    .slot-wrapper {
+      position: relative;
+      margin-bottom: 8px;
+    }
+    .slot-wrapper::before {
+      content: '';
+      position: absolute;
+      left: -25px;
+      top: 50%;
+      width: 25px;
+      height: 2px;
+      background-color: var(--line-color);
+    }
+
+    /* Сами слоты */
+    .slot {
+      background-color: transparent;
+      border: 2px dashed var(--text-muted);
+      border-radius: var(--radius-sm);
+      padding: 10px 15px;
+      font-size: 0.95rem;
+      color: var(--text-muted);
+      min-height: 44px;
+      display: flex;
+      align-items: center;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      word-break: break-word;
+      user-select: none;
+    }
+    
+    /* Слот 1-го уровня (для Сложного режима) */
+    .category-slot {
+      background-color: var(--bg-main);
+      border: 2px dashed var(--accent);
+      font-weight: 700;
+      color: var(--accent);
+    }
+
+    .slot-content {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      width: 100%;
+    }
+
+    .slot.highlight {
+      border-color: var(--accent);
+      background-color: var(--accent-soft);
+      transform: scale(1.02);
+    }
+
+    .slot.filled {
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--success);
+      color: var(--text-main);
+      font-weight: 600;
+      box-shadow: var(--shadow-sm);
+      flex-direction: column;
+      align-items: stretch;
+      padding: 8px 15px;
+    }
+    
+    /* Заполненный слот 1-го уровня визуально маскируется под заголовок */
+    .slot.filled.category-slot-filled {
+      border-left: 1px solid var(--border);
+      background-color: var(--bg-surface);
+      border-radius: var(--radius-md);
+    }
+
+    .slot.error-anim {
+      animation: shake 0.4s ease;
+      background-color: var(--error-bg);
+      border-color: var(--error);
+    }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      20%, 60% { transform: translateX(-5px); }
+      40%, 80% { transform: translateX(5px); }
+    }
+
+    /* --- БАНК ТЕРМИНОВ (НИЖНЯЯ ПАНЕЛЬ) --- */
+    .bank-panel {
+      flex-shrink: 0;
+      height: 35vh;
+      min-height: 200px;
+      background-color: var(--bg-bank);
+      border-top: 1px solid var(--border);
+      box-shadow: var(--shadow-top);
+      display: flex;
+      flex-direction: column;
+      padding-bottom: env(safe-area-inset-bottom, 0);
+      z-index: 20;
+    }
+
+    .bank-header {
+      padding: 12px 15px;
+      font-size: 0.85rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .bank-items {
+      flex: 1;
+      overflow-y: auto;
+      padding: 15px;
+      display: flex;
+      flex-wrap: wrap;
+      align-content: flex-start;
+      gap: 10px;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .term-item {
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border);
+      padding: 8px 14px;
+      border-radius: var(--radius-sm);
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: var(--text-main);
+      cursor: pointer;
+      box-shadow: var(--shadow-sm);
+      transition: all 0.2s ease;
+      user-select: none;
+    }
+
+    .term-item:active { transform: scale(0.95); }
+
+    .term-item.selected {
+      background-color: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+      box-shadow: 0 4px 10px rgba(37, 99, 235, 0.3);
+      transform: translateY(-2px);
+    }
+
+    .victory-msg {
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      height: 100%;
+      text-align: center;
+      color: var(--success);
+      padding: 20px;
+    }
+    .victory-msg svg { width: 48px; height: 48px; margin-bottom: 10px; }
+    .victory-msg h3 { font-size: 1.2rem; font-weight: 800; margin-bottom: 15px; }
+    
+    .btn-next-victory {
+      background-color: var(--success);
+      color: #fff;
+      border: none;
+      padding: 10px 24px;
+      font-size: 1rem;
+      font-weight: 700;
+      border-radius: 99px;
+      cursor: pointer;
+      box-shadow: 0 4px 10px rgba(16, 185, 129, 0.3);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      transition: transform 0.2s;
+    }
+    .btn-next-victory:active { transform: scale(0.95); }
+
+  </style>
+</head>
+<body>
+
+  <!-- ИКОНКИ -->
+  <svg style="display: none;" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <symbol id="icon-map" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
+        <line x1="3" y1="9" x2="21" y2="9"></line>
+        <line x1="9" y1="21" x2="9" y2="9"></line>
+      </symbol>
+      <symbol id="icon-info" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="12" r="10"></circle>
+        <line x1="12" y1="16" x2="12" y2="12"></line>
+        <line x1="12" y1="8" x2="12.01" y2="8"></line>
+      </symbol>
+      <symbol id="icon-sun" viewBox="0 0 24 24"><path d="M12 2.25a.75.75 0 01.75.75v2.25a.75.75 0 01-1.5 0V3a.75.75 0 01.75-.75zM7.5 12a4.5 4.5 0 119 0 4.5 4.5 0 01-9 0zM18.894 6.166a.75.75 0 00-1.06-1.06l-1.591 1.59a.75.75 0 101.06 1.061l1.591-1.59zM21.75 12a.75.75 0 01-.75.75h-2.25a.75.75 0 010-1.5H21a.75.75 0 01.75.75zM17.834 18.894a.75.75 0 001.06-1.06l-1.59-1.591a.75.75 0 10-1.061 1.06l1.59 1.591zM12 18.75a.75.75 0 01.75.75V21a.75.75 0 01-1.5 0v-1.5a.75.75 0 01.75-.75zM6.166 17.834a.75.75 0 00-1.06 1.06l1.59 1.591a.75.75 0 101.06-1.061l-1.59-1.59zM4.5 12a.75.75 0 01-.75.75H1.5a.75.75 0 010-1.5h2.25a.75.75 0 01.75.75zM6.166 6.166a.75.75 0 001.06-1.06l-1.59-1.59a.75.75 0 00-1.061 1.06l1.59 1.59z"/></symbol>
+      <symbol id="icon-moon" viewBox="0 0 24 24"><path fill-rule="evenodd" d="M9.528 1.718a.75.75 0 01.162.819A8.97 8.97 0 009 6a9 9 0 009 9 8.97 8.97 0 003.463-.69.75.75 0 01.981.98 10.503 10.503 0 01-9.694 6.46c-5.799 0-10.5-4.701-10.5-10.5 0-4.368 2.667-8.112 6.46-9.694a.75.75 0 01.818.162z" clip-rule="evenodd"/></symbol>
+      <symbol id="icon-maximize" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"></path></symbol>
+      <symbol id="icon-minimize" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3v3a2 2 0 0 1-2 2H3m18 0h-3a2 2 0 0 1-2-2V3m0 18v-3a2 2 0 0 1 2-2h3M3 16h3a2 2 0 0 1 2 2v3"></path></symbol>
+      <symbol id="icon-check" viewBox="0 0 24 24"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></symbol>
+      <symbol id="icon-forward" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="5 4 15 12 5 20 5 4"></polygon><line x1="19" y1="5" x2="19" y2="19"></line></symbol>
+      <symbol id="icon-backward" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="19 20 9 12 19 4 19 20"></polygon><line x1="5" y1="19" x2="5" y2="5"></line></symbol>
+    </defs>
+  </svg>
+
+  <!-- СТАРТОВЫЙ ЭКРАН -->
+  <div id="splash-screen">
+    <svg class="splash-icon"><use href="#icon-map"></use></svg>
+    <h1 class="splash-title">РАЗДЕЛ 3: ЭКОНОМИКА</h1>
+    <p class="splash-desc">Интеллект-карта. Выберите термин в банке снизу и нажмите на подходящее пустое место в схеме.</p>
+    <button class="btn-start" id="btn-start">Начать изучение</button>
+  </div>
+
+  <!-- ОСНОВНОЙ ИНТЕРФЕЙС -->
+  <div id="app-ui">
+    
+    <header class="header">
+      <div class="header-title-box">
+        <div class="header-title">Сборка плана</div>
+        <div class="header-subtitle" id="header-subtitle">Загрузка...</div>
+      </div>
+      <div class="header-controls">
+        <button class="btn-icon btn-nav-plan" id="btn-prev-plan" title="Предыдущий план">
+          <svg><use href="#icon-backward"></use></svg>
+        </button>
+        <button class="btn-icon btn-nav-plan" id="btn-skip-plan" title="Следующий план">
+          <svg><use href="#icon-forward"></use></svg>
+        </button>
+        <button class="btn-icon" id="btn-theme" title="Сменить тему">
+          <svg><use id="icon-theme-use" href="#icon-moon"></use></svg>
+        </button>
+        <button class="btn-icon btn-blue" id="btn-fullscreen" title="На весь экран">
+          <svg><use id="icon-fullscreen-use" href="#icon-maximize"></use></svg>
+        </button>
+      </div>
+    </header>
+
+    <div class="instruction-bar" id="instruction-bar">
+      <div class="instruction-text" id="instruction">1. Нажмите на термин внизу. 2. Нажмите на пустой слот.</div>
+      <div class="mode-toggle">
+        <div class="mode-btn active" id="mode-easy">Легко</div>
+        <div class="mode-btn" id="mode-hard">Сложно</div>
+      </div>
+    </div>
+
+    <!-- РАБОЧАЯ ЗОНА: ДЕРЕВО (МАЙНД-МЭП) -->
+    <main class="workspace" id="workspace">
+      <!-- Генерируется динамически -->
+    </main>
+
+    <!-- БАНК ТЕРМИНОВ -->
+    <div class="bank-panel">
+      <div class="bank-header">
+        <span>Банк терминов (<span id="terms-left">0</span>)</span>
+      </div>
+      <div class="bank-items" id="bank-items">
+        <!-- Генерируется динамически -->
+      </div>
+      <div class="victory-msg" id="victory-msg">
+        <svg><use href="#icon-check"></use></svg>
+        <h3>План успешно собран!</h3>
+        <button class="btn-next-victory" id="btn-next-victory">
+          К следующему плану <svg><use href="#icon-forward"></use></svg>
+        </button>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    // --- ЭКСПЕРТНАЯ БАЗА ДАННЫХ ПЛАНОВ: РАЗДЕЛ 3. ЭКОНОМИКА (40 планов) ---
+    // Строгие правила: среднее тире (–), строчная буква после двоеточия, детальные справки.
+    const allPlans = [
+      {
+        title: "Экономика как наука",
+        titleDesc: "Экономика как наука изучает объективные законы ведения хозяйства и рационального поведения людей в условиях ограниченных ресурсов.",
+        categories: [
+          { 
+            title: "1. Понятие экономики как науки.", 
+            desc: "Система знаний о законах развития хозяйства и способах эффективного удовлетворения потребностей общества.", 
+            type: "static" 
+          },
+          { 
+            title: "2. Предмет экономики – поиск способов эффективного удовлетворения безграничных потребностей при ограниченности ресурсов.", 
+            desc: "Фундаментальная экономическая проблема, заключающаяся в нехватке благ для удовлетворения растущих желаний людей.", 
+            type: "static" 
+          },
+          {
+            title: "3. Уровни экономической теории:",
+            desc: "Разделение экономической науки на крупные разделы в зависимости от масштаба изучаемых явлений.",
+            type: "interactive",
+            items: [
+              { text: "макроэкономика", desc: "раздел, исследующий экономику государства в целом, такие явления как инфляция, безработица и экономический рост." },
+              { text: "микроэкономика", desc: "раздел, изучающий экономическое поведение отдельных потребителей, домохозяйств, фирм и отраслевых рынков." },
+              { text: "мировая экономика", desc: "раздел, анализирующий объективные законы развития мирового хозяйства и систему международных экономических отношений." }
+            ]
+          },
+          {
+            title: "4. Функции экономической науки:",
+            desc: "Объективная общественная роль и практическое значение экономики для развития государства и цивилизации.",
+            type: "interactive",
+            items: [
+              { text: "познавательная", desc: "сбор, изучение и теоретическая систематизация объективных фактов о протекающих экономических процессах." },
+              { text: "практическая", desc: "выработка конкретных, научно обоснованных рекомендаций для государственного управления и успешного ведения бизнеса." },
+              { text: "социальная", desc: "служит надежной научной основой для повышения качества жизни населения и справедливого распределения благ." },
+              { text: "прогностическая и др.", desc: "научное предсказание будущих макроэкономических тенденций, финансовых кризисов и перспектив развития рынков." }
+            ]
+          },
+          {
+            title: "5. Методы экономической науки:",
+            desc: "Специфические научные способы и интеллектуальные инструменты познания сложных экономических процессов.",
+            type: "interactive",
+            items: [
+              { text: "моделирование", desc: "создание упрощенных, абстрактных схем экономических процессов для их детального изучения (например, кривые спроса)." },
+              { text: "анализ", desc: "мысленное или практическое разделение сложного экономического явления на составные части для их раздельного исследования." },
+              { text: "абстрагирование и др.", desc: "осознанное отвлечение от второстепенных свойств экономического объекта для выделения его главных, определяющих признаков." }
+            ]
+          }
+        ]
+      },
+      {
+        title: "Экономика как хозяйство",
+        titleDesc: "Экономика как хозяйство представляет собой систему производства, распределения, обмена и потребления материальных и духовных благ, обеспечивающую удовлетворение потребностей людей.",
+        categories: [
+          { 
+            title: "1. Понятие экономики как хозяйственной деятельности.", 
+            desc: "Сфера человеческой активности, направленная на создание материальных условий для жизни и развития социума.", 
+            type: "static" 
+          },
+          {
+            title: "2. Субъекты хозяйственной деятельности:",
+            desc: "Главные действующие лица, принимающие активные экономические решения на различных рынках.",
+            type: "interactive",
+            items: [
+              { text: "домохозяйства", desc: "отдельные индивиды или семьи, которые выступают главными потребителями благ и поставщиками ресурсов (труда)." },
+              { text: "фирмы", desc: "коммерческие организации, создающие товары и услуги с целью получения максимальной прибыли." },
+              { text: "государство и др.", desc: "главный регулятор, устанавливающий правила игры, собирающий налоги и производящий общественные блага." }
+            ]
+          },
+          {
+            title: "3. Стадии экономической деятельности:",
+            desc: "Последовательные, неразрывные фазы движения любого материального блага от его создания до полного уничтожения.",
+            type: "interactive",
+            items: [
+              { text: "производство", desc: "первоначальный процесс физического или интеллектуального создания экономических благ и услуг." },
+              { text: "распределение", desc: "разделение произведенного продукта или полученного от его продажи дохода между участниками производства." },
+              { text: "потребление", desc: "финальная стадия: использование или окончательное уничтожение блага для удовлетворения потребности." },
+              { text: "обмен", desc: "процесс, в ходе которого взамен произведенного продукта люди получают деньги или другой полезный продукт." }
+            ]
+          },
+          {
+            title: "4. Экономические блага как результат хозяйственной деятельности:",
+            desc: "Все те полезные продукты и сервисы, которые способны удовлетворять человеческие нужды.",
+            type: "interactive",
+            items: [
+              { text: "товары", desc: "осязаемые, материальные предметы, произведенные для продажи или обмена на рынке." },
+              { text: "услуги", desc: "полезная деятельность, результаты которой не имеют материального выражения, но удовлетворяют потребности (стрижка, лечение)." }
+            ]
+          },
+          {
+            title: "5. Факторы производства:",
+            desc: "Ключевые ресурсы, необходимые для успешного создания любых экономических благ.",
+            type: "interactive",
+            items: [
+              { text: "земля", desc: "все виды ценных природных ресурсов, применяемых в производственном процессе (участки, вода, лес, полезные ископаемые)." },
+              { text: "труд", desc: "умственные и физические способности людей, их навыки и опыт, используемые в форме осознанной деятельности." },
+              { text: "капитал и др.", desc: "созданные человеком средства производства (станки, здания, оборудование) и необходимые финансовые ресурсы." }
+            ]
+          }
+        ]
+      },
+      {
+        title: "Производство экономических благ",
+        titleDesc: "Производство экономических благ – это целенаправленный процесс создания материальных и нематериальных продуктов, способных удовлетворить потребности общества в условиях дефицита ресурсов.",
+        categories: [
+          { 
+            title: "1. Понятие экономического блага.", 
+            desc: "Средства, необходимые для удовлетворения потребностей людей и имеющиеся в распоряжении общества в строго ограниченном количестве.", 
+            type: "static" 
+          },
+          {
+            title: "2. Признаки экономических благ:",
+            desc: "Фундаментальные отличия экономических благ от свободных (даровых) природных благ, таких как солнечный свет или воздух.",
+            type: "interactive",
+            items: [
+              { text: "специальная организация производства", desc: "они не существуют в природе в готовом виде, для их создания требуются серьезные усилия человека." },
+              { text: "имеют собственника и стоимость", desc: "поскольку на их производство затрачены ресурсы, они всегда кому-то принадлежат и имеют цену на рынке." },
+              { text: "доступны в ограниченном количестве и др.", desc: "их объем всегда строго лимитирован и никогда не может полностью удовлетворить потребности всех людей." }
+            ]
+          },
+          {
+            title: "3. Виды экономических благ:",
+            desc: "Классификация создаваемых обществом полезных результатов труда по их материальности.",
+            type: "interactive",
+            items: [
+              { text: "товары", desc: "продукты труда, способные удовлетворять человеческие потребности и произведенные специально для продажи." },
+              { text: "услуги", desc: "результат полезной деятельности предприятий или отдельных лиц, направленной на удовлетворение определенных нужд." }
+            ]
+          },
+          {
+            title: "4. Факторы производства как ресурсы для создания экономических благ:",
+            desc: "Главные экономические ресурсы, непосредственно задействованные в процессе создания товаров.",
+            type: "interactive",
+            items: [
+              { text: "земля", desc: "все природные богатства, используемые в хозяйстве (пашни, недра, водные ресурсы)." },
+              { text: "труд", desc: "целесообразная, осознанная деятельность людей, требующая умственного и физического напряжения." },
+              { text: "капитал", desc: "весь накопленный запас средств, необходимых для производства (деньги, оборудование, здания)." },
+              { text: "информация и др.", desc: "важнейший ресурс постиндустриального общества: знания, технологии, секреты производства (ноу-хау)." }
+            ]
+          },
+          {
+            title: "5. Стадии экономической деятельности:",
+            desc: "Непрерывный экономический цикл, который проходит каждое созданное благо.",
+            type: "interactive",
+            items: [
+              { text: "производство", desc: "начальный процесс создания полезных потребительных стоимостей." },
+              { text: "распределение", desc: "процесс определения доли каждого участника в произведенном продукте." },
+              { text: "потребление", desc: "финальная фаза использования благ для удовлетворения нужд." },
+              { text: "обмен", desc: "процесс передачи одних благ в обмен на другие или на деньги." }
+            ]
+          }
+        ]
+      },
+      {
+        title: "Факторы производства и факторные доходы",
+        titleDesc: "Факторы производства – это ресурсы, которые непосредственно участвуют в процессе создания экономических благ. Использование каждого фактора приносит его владельцу специфический доход.",
+        categories: [
+          { 
+            title: "1. Понятие факторов производства.", 
+            desc: "Часть экономических ресурсов, которые реально вовлечены в процесс производства товаров и услуг.", 
+            type: "static" 
+          },
+          {
+            title: "2. Виды факторов производства:",
+            desc: "Главные категории производственных ресурсов в классической экономической теории.",
+            type: "interactive",
+            items: [
+              { text: "земля", desc: "все виды ценных природных ресурсов, имеющихся на планете и пригодных для использования (поля, леса, недра)." },
+              { text: "труд", desc: "умственные и физические способности людей, их навыки, квалификация и практический опыт." },
+              { text: "капитал и др.", desc: "созданные прошлым трудом человека блага (станки, здания) и финансовые средства, используемые для производства." }
+            ]
+          },
+          {
+            title: "3. Виды факторных доходов:",
+            desc: "Экономическое вознаграждение, которое законно получает собственник ресурса за его предоставление производству.",
+            type: "interactive",
+            items: [
+              { text: "рента (земля)", desc: "доход, регулярно получаемый владельцем земли (или природных богатств) от её сдачи в аренду." },
+              { text: "заработная плата (труд)", desc: "материальное вознаграждение за труд, выплачиваемое наемному работнику в зависимости от его квалификации." },
+              { text: "процент (капитал) и др.", desc: "доход, получаемый владельцем капитала от предоставления его в пользование (например, банковский процент по вкладу)." }
+            ]
+          },
+          {
+            title: "4. Ограниченность факторов производства:",
+            desc: "Объективные пределы и лимиты, не позволяющие человечеству производить бесконечное количество благ.",
+            type: "interactive",
+            items: [
+              { text: "природный рельеф, климат (земля)", desc: "ограниченность обусловлена физическими размерами планеты и невозможностью быстрого восполнения ископаемых." },
+              { text: "профессиональный состав населения, численность трудоспособного населения (труд)", desc: "ограниченность связана с демографией, здоровьем нации и потребностью во времени на обучение специалистов." },
+              { text: "физический и моральный износ оборудования (капитал) и др.", desc: "ограниченность обусловлена старением техники, инфляцией и исчерпаемостью финансовых резервов." }
+            ]
+          },
+          { 
+            title: "5. Проблема экономического выбора как результат ограниченности факторов производства.", 
+            desc: "Поскольку ресурсы ограничены, а потребности безграничны, общество вынуждено постоянно делать болезненный выбор: что производить, как производить и для кого производить.", 
+            type: "static" 
+          }
+        ]
+      },
+      {
+        title: "Экономические институты",
+        titleDesc: "Экономические институты – это исторически сложившиеся, устойчивые механизмы, правила и нормы, организующие и регулирующие процесс производства, распределения и обмена благ.",
+        categories: [
+          { 
+            title: "1. Понятие «экономический институт».", 
+            desc: "Система норм и правил, структурирующая экономическое поведение людей и обеспечивающая удовлетворение их материальных потребностей.", 
+            type: "static" 
+          },
+          {
+            title: "2. Признаки экономических институтов:",
+            desc: "Специфические черты, превращающие экономическую деятельность в организованную и предсказуемую систему.",
+            type: "interactive",
+            items: [
+              { text: "наличие системы ролей", desc: "строгое распределение обязанностей в экономике (например, покупатель и продавец, кредитор и заемщик)." },
+              { text: "наличие правил, норм", desc: "жесткая правовая и этическая регламентация отношений (контракты, законы о защите прав потребителей)." },
+              { text: "наличие культурных символов и др.", desc: "использование узнаваемых знаков для коммуникации (логотипы брендов, деньги, банковские карты)." }
+            ]
+          },
+          {
+            title: "3. Виды экономических институтов:",
+            desc: "Основные базовые структуры, на которых держится современное хозяйство.",
+            type: "interactive",
+            items: [
+              { text: "рынок", desc: "глобальный институт, обеспечивающий встречу продавцов и покупателей, свободный обмен и формирование цен." },
+              { text: "собственность", desc: "фундаментальный правовой институт, закрепляющий права владения, пользования и распоряжения имуществом." },
+              { text: "производство", desc: "институт организации сложного процесса создания товаров и услуг на предприятиях." },
+              { text: "предпринимательство и др.", desc: "институт самостоятельной, рисковой деятельности с целью систематического получения прибыли." }
+            ]
+          },
+          {
+            title: "4. Функции экономических институтов:",
+            desc: "Важнейшая роль институтов в стабилизации и развитии экономики государства.",
+            type: "interactive",
+            items: [
+              { text: "регулирование экономической деятельности", desc: "установление четких правил игры, предотвращающих мошенничество и хаос в коммерческих отношениях." },
+              { text: "координирование деятельности субъектов экономики", desc: "согласование разрозненных интересов миллионов домохозяйств и фирм для достижения общего баланса." },
+              { text: "удовлетворение материальных потребностей людей и др.", desc: "главная функция: обеспечение населения необходимыми для жизни товарами, жильем и услугами." }
+            ]
+          }
+        ]
+      },
+      {
+        title: "Собственность как институт экономики",
+        titleDesc: "Собственность – это принадлежность имущества конкретному лицу на условиях полного господства над ним, а также экономические отношения между людьми по поводу присвоения благ.",
+        categories: [
+          {
+            title: "1. Экономические институты:",
+            desc: "Базовые структуры, организующие жизнь общества.",
+            type: "interactive",
+            items: [
+              { text: "производство", desc: "система организации создания материальных благ." },
+              { text: "рынок", desc: "механизм взаимодействия спроса и предложения." },
+              { text: "собственность и др.", desc: "система отношений по поводу принадлежности материальных ценностей." }
+            ]
+          },
+          {
+            title: "2. Роль собственности в экономике:",
+            desc: "Колоссальное влияние, которое форма собственности оказывает на весь экономический строй государства.",
+            type: "interactive",
+            items: [
+              { text: "отношения собственности формируют все виды экономических отношений", desc: "именно от того, кому принадлежат станки и земля, зависит, кто будет получать главную прибыль." },
+              { text: "отношения собственности определяют социально-экономическую структуру общества", desc: "собственность делит общество на классы (например, буржуазия владеет капиталом, а пролетариат – только трудом)." },
+              { text: "фундаментальные преобразования в экономике невозможны без изменения отношений собственности и др.", desc: "переход к рынку (как в РФ в 90-е годы) всегда начинается с масштабной приватизации государственной собственности." }
+            ]
+          },
+          {
+            title: "3. Формы собственности:",
+            desc: "Классификация собственности в зависимости от того, кто является юридическим субъектом прав.",
+            type: "interactive",
+            items: [
+              { text: "частная собственность", desc: "принадлежность имущества конкретному физическому лицу или независимой коммерческой фирме (основа рыночной экономики)." },
+              { text: "коллективная собственность", desc: "принадлежность имущества группе лиц, объединившихся для совместной деятельности (например, кооператив)." },
+              { text: "государственная собственность", desc: "принадлежность богатств (недр, оборонных заводов) всему обществу в лице официального государства." }
+            ]
+          },
+          {
+            title: "4. Операции, изменяющие отношения собственности:",
+            desc: "Глобальные исторические и политические процессы перехода имущества от одного собственника к другому.",
+            type: "interactive",
+            items: [
+              { text: "приватизация", desc: "законная передача или продажа государственного имущества в частные руки (гражданам или фирмам)." },
+              { text: "национализация", desc: "принудительное изъятие или выкуп частного имущества (заводов, банков) в пользу государства." }
+            ]
+          }
+        ]
+      },
+      {
+        title: "Типы экономических систем",
+        titleDesc: "Экономическая система – это совокупность организационных способов согласования экономической деятельности людей, определяющая, как общество решает проблемы что, как и для кого производить.",
+        categories: [
+          { 
+            title: "1. Понятие «экономическая система».", 
+            desc: "Установленная и действующая совокупность принципов, правил и законов, определяющих форму и содержание основных экономических отношений.", 
+            type: "static" 
+          },
+          {
+            title: "2. Основания для различения экономических систем:",
+            desc: "Ключевые критерии, по которым экономисты классифицируют устройство хозяйства разных стран.",
+            type: "interactive",
+            items: [
+              { text: "формы собственности", desc: "определяет, кому принадлежат основные средства производства: государству, общине или частным лицам." },
+              { text: "способы распределения ресурсов", desc: "как именно ресурсы попадают на заводы: по приказу чиновников из центра или через свободный рынок." },
+              { text: "методы регулирования экономических отношений", desc: "степень и жесткость вмешательства государства в ценообразование и конкуренцию." }
+            ]
+          },
+          {
+            title: "3. Виды экономических систем:",
+            desc: "Исторические типы организации хозяйственной жизни общества.",
+            type: "interactive",
+            items: [
+              { text: "традиционная", desc: "древнейшая система, основанная на обычаях, ручном труде и натуральном хозяйстве." },
+              { text: "командная", desc: "плановая экономика, где все ресурсы принадлежат государству, а цены диктуются из центра." },
+              { text: "рыночная", desc: "система, основанная на преобладании частной собственности, свободной конкуренции и законах спроса." },
+              { text: "смешанная", desc: "современный тип, сочетающий свободу рынка с активным государственным контролем над социальными сферами." }
+            ]
+          },
+          {
+            title: "4. Признаки традиционной экономической системы:",
+            desc: "Черты, характерные для отсталых, аграрных государств и племен.",
+            type: "interactive",
+            items: [
+              { text: "общинная собственность", desc: "отсутствие частного владения землей, все угодья принадлежат роду или общине." },
+              { text: "опора на опыт предков при решении экономических вопросов", desc: "инновации не приветствуются, технологии передаются из поколения в поколение без изменений." },
+              { text: "ручной труд и др.", desc: "крайне низкий уровень развития техники, использование простейших орудий (мотыга, плуг)." }
+            ]
+          },
+          { 
+            title: "5. Признаки командной экономической системы.", 
+            desc: "Государственная собственность на средства производства, жесткое централизованное планирование (госплан), отсутствие конкуренции, директивное ценообразование и уравнительное распределение благ.", 
+            type: "static" 
+          },
+          { 
+            title: "6. Признаки рыночной экономической системы.", 
+            desc: "Священное право частной собственности, свобода предпринимательства, стихийное рыночное ценообразование, жестокая конкуренция и минимальное вмешательство государства.", 
+            type: "static" 
+          }
+        ]
+      },
+      {
+        title: "Рыночная экономика",
+        titleDesc: "Рыночная экономика – это система, основанная на принципах свободного предпринимательства, многообразия форм собственности на средства производства и конкурентного ценообразования.",
+        categories: [
+          { 
+            title: "1. Понятие «рыночная экономика».", 
+            desc: "Тип хозяйственной системы, в которой решения о том, что, как и для кого производить, принимаются самостоятельно независимыми производителями и потребителями.", 
+            type: "static" 
+          },
+          {
+            title: "2. Признаки рыночной экономики:",
+            desc: "Фундаментальные условия, без которых свободный рынок не сможет существовать.",
+            type: "interactive",
+            items: [
+              { text: "частная собственность на ресурсы и результаты производства", desc: "основа независимости бизнеса: фабрики и станки принадлежат бизнесменам, а не государству." },
+              { text: "свободное ценообразование", desc: "цены не диктуются сверху приказами чиновников, а формируются стихийно под влиянием спроса и предложения." },
+              { text: "конкуренция и др.", desc: "жесткая борьба между производителями за кошельки покупателей, заставляющая улучшать качество товаров." }
+            ]
+          },
+          {
+            title: "3. Достоинства рыночной экономики:",
+            desc: "Объективные экономические плюсы, сделавшие этот тип экономики самым успешным в истории.",
+            type: "interactive",
+            items: [
+              { text: "способность к саморегулированию", desc: "рынок работает как «невидимая рука», автоматически устраняя дефицит и перепроизводство товаров." },
+              { text: "эффективное распределение ресурсов", desc: "ресурсы направляются именно в те отрасли, продукция которых наиболее востребована людьми." },
+              { text: "быстрое внедрение инноваций в производство др.", desc: "в погоне за прибылью фирмы вынуждены первыми применять новейшие технологии и научные разработки." }
+            ]
+          },
+          {
+            title: "4. Недостатки рыночной экономики:",
+            desc: "Провалы рынка: серьезные проблемы, с которыми свободный рынок не может справиться самостоятельно.",
+            type: "interactive",
+            items: [
+              { text: "дифференциация доходов", desc: "рынок неизбежно порождает резкое социальное неравенство, деля общество на очень богатых и крайне бедных." },
+              { text: "подверженность экономическим кризисам", desc: "свободный рынок развивается циклично, регулярно сталкиваясь с разрушительными спадами и депрессиями." },
+              { text: "возникновение инфляции, безработицы и др.", desc: "рынок не гарантирует людям право на труд и стабильность цен, создавая серьезную социальную напряженность." }
+            ]
+          },
+          { 
+            title: "5. Государство в рыночной экономике.", 
+            desc: "В связи с неизбежными провалами рынка, современное государство обязано вмешиваться: бороться с монополиями, выплачивать социальные пособия, производить общественные блага (армия, полиция) и сдерживать инфляцию.", 
+            type: "static" 
+          }
+        ]
+      },
+      {
+        title: "Конкуренция и антимонопольная политика",
+        titleDesc: "Конкуренция – это экономическое соперничество субъектов хозяйствования за лучшие условия производства и купли-продажи товаров. Монополия убивает конкуренцию, поэтому государство проводит антимонопольную политику.",
+        categories: [
+          { 
+            title: "1. Понятие «конкуренция».", 
+            desc: "Свободное экономическое соперничество между участниками рынка за достижение лучших результатов и получение максимальной прибыли.", 
+            type: "static" 
+          },
+          {
+            title: "2. Методы конкуренции:",
+            desc: "Способы, с помощью которых фирмы борются за внимание потребителя.",
+            type: "interactive",
+            items: [
+              { text: "ценовые", desc: "привлечение покупателей за счет искусственного снижения цен, распродаж и скидок (иногда вплоть до демпинга)." },
+              { text: "неценовые", desc: "борьба за счет улучшения качества товара, яркой рекламы, престижа бренда и высокого уровня сервиса." }
+            ]
+          },
+          {
+            title: "3. Типы конкурентных рынков:",
+            desc: "Классификация рынков по степени интенсивности конкурентной борьбы.",
+            type: "interactive",
+            items: [
+              { text: "совершенная конкуренция", desc: "идеальный рынок: множество мелких фирм продают одинаковый товар и никак не могут влиять на его цену (рынок зерна)." },
+              { text: "монополистическая конкуренция", desc: "множество фирм продают похожие, но уникальные товары-заменители, активно используя рекламу (рынок одежды, кафе)." },
+              { text: "олигополия и др.", desc: "на рынке господствуют несколько (3-5) гигантских фирм, которые могут вступать в ценовые сговоры (рынок сотовой связи, авиастроение)." }
+            ]
+          },
+          {
+            title: "4. Функции конкуренции:",
+            desc: "Полезная роль конкуренции для развития экономики и защиты интересов потребителей.",
+            type: "interactive",
+            items: [
+              { text: "санирующая", desc: "жестокая очистка рынка от слабых, неэффективных и разорившихся предприятий (банкротство)." },
+              { text: "распределительная", desc: "перенаправление капиталов и рабочей силы в те отрасли, которые приносят наибольшую прибыль и пользу." },
+              { text: "инновационная и др.", desc: "заставляет фирмы постоянно внедрять новые технологии и улучшать качество ради выживания." }
+            ]
+          },
+          { 
+            title: "5. Монополизация рынков как парадокс конкуренции.", 
+            desc: "В ходе свободной конкуренции сильные фирмы поглощают слабые. В итоге на рынке может остаться только один гигант (монополия), который диктует завышенные цены, тем самым уничтожая саму суть конкуренции.", 
+            type: "static" 
+          },
+          {
+            title: "6. Меры антимонопольной политики государства:",
+            desc: "Действия властей по защите честной конкуренции и спасению рыночной экономики от произвола монополий.",
+            type: "interactive",
+            items: [
+              { text: "контроль за слиянием фирм", desc: "государственные органы (ФАС в РФ) могут запретить двум крупным компаниям объединиться, если это убьет конкуренцию в отрасли." },
+              { text: "юридическая ответственность за попытки монополизации рынка", desc: "введение гигантских штрафов для компаний, вступивших в тайный ценовой (картельный) сговор." },
+              { text: "поддержка малого и среднего бизнеса и др.", desc: "выдача льготных кредитов и субсидий начинающим предпринимателям для искусственного создания новых конкурентов." }
+            ]
+          }
+        ]
+      },
+      {
+        title: "Рынок и рыночный механизм ценообразования",
+        titleDesc: "Рынок – это сложная система экономических отношений, связанная с обменом товаров и услуг. В основе его работы лежит рыночный механизм – стихийное взаимодействие спроса и предложения, формирующее справедливую цену.",
+        categories: [
+          { 
+            title: "1. Понятие «рынок».", 
+            desc: "Совокупность всех экономических отношений, а также форм и организаций сотрудничества людей друг с другом, касающихся купли-продажи товаров и услуг.", 
+            type: "static" 
+          },
+          {
+            title: "2. Условия существования рынка:",
+            desc: "Фундаментальные правила игры, без которых рыночный механизм просто не включится.",
+            type: "interactive",
+            items: [
+              { text: "конкуренция", desc: "свободное соревнование множества независимых продавцов, не позволяющее одному из них диктовать свои условия." },
+              { text: "частная собственность", desc: "предприниматели должны быть полноправными хозяевами своих товаров и выручки, чтобы иметь стимул торговать." },
+              { text: "свобода ценообразования и др.", desc: "цены должны меняться свободно каждую секунду под давлением рынка, а не назначаться указом министерства." }
+            ]
+          },
+          {
+            title: "3. Функции рынка:",
+            desc: "Важнейшая роль, которую выполняет свободный рынок в масштабах всего государства.",
+            type: "interactive",
+            items: [
+              { text: "санирующая", desc: "жесткое, автоматическое очищение экономики от убыточных, нерентабельных предприятий путем их банкротства." },
+              { text: "регулирующая", desc: "невидимая рука рынка перетекает капиталы из убыточных отраслей в самые прибыльные и востребованные." },
+              { text: "ценообразующая и др.", desc: "рынок стихийно устанавливает справедливую цену, которая устраивает и продавца, и покупателя." }
+            ]
+          },
+          { 
+            title: "4. Виды рынков.", 
+            desc: "Рынки классифицируются по объекту купли-продажи: рынок товаров и услуг, рынок труда (где продают навыки), фондовый рынок (ценные бумаги), валютный и информационный рынки.", 
+            type: "static" 
+          },
+          {
+            title: "5. Элементы рыночного机制 ценообразования:",
+            desc: "Главные шестеренки, из которых состоит и благодаря которым крутится весь двигатель рыночной экономики.",
+            type: "interactive",
+            items: [
+              { text: "спрос", desc: "желание и финансовая способность покупателей приобрести определенный товар по конкретной цене." },
+              { text: "предложение", desc: "желание и технологическая готовность производителей произвести и продать товар по конкретной цене." },
+              { text: "цена", desc: "денежное выражение стоимости товара, компромисс между продавцом и покупателем." },
+              { text: "конкуренция", desc: "соперничество сторон, заставляющее снижать цены и повышать качество." }
+            ]
+          },
+          {
+            title: "6. Экономические законы, действующие на рынке:",
+            desc: "Объективные правила, которым подчиняется экономическое поведение массы людей.",
+            type: "interactive",
+            items: [
+              { text: "закон стоимости", desc: "цена товара на рынке объективно тяготеет к общественно необходимым затратам труда на его производство." },
+              { text: "закон спроса", desc: "при прочих равных условиях, чем выше цена на товар, тем меньше величина спроса на него (покупатели уходят)." },
+              { text: "закон предложения", desc: "при прочих равных условиях, чем выше цена на товар, тем больше величина предложения (продавцы хотят больше заработать)." },
+              { text: "закон конкуренции", desc: "в условиях рынка выживает только тот, кто предлагает лучшее качество по более низкой цене." }
+            ]
+          }
+        ]
+      },
+      {
+        title: "Неценовые факторы спроса и предложения в условиях рынка",
+        titleDesc: "Помимо очевидной стоимости товара (цены), на желание людей покупать, а фабрик – производить, колоссальное влияние оказывают неценовые факторы: мода, реклама, налоги и ожидания кризиса.",
+        categories: [
+          {
+            title: "1. Элементы рыночного механизма ценообразования:",
+            desc: "Взаимодействующие силы, формирующие лицо любого рынка.",
+            type: "interactive",
+            items: [
+              { text: "спрос", desc: "платежеспособная потребность покупателей в определенном товаре." },
+              { text: "предложение", desc: "совокупность товаров, которые продавцы готовы выбросить на рынок." },
+              { text: "цена", desc: "сумма денег, уплачиваемая за единицу товара." },
+              { text: "конкуренция", desc: "борьба участников рынка за лучшие условия сделок." }
+            ]
+          },
+          {
+            title: "2. Факторы, влияющие на совокупный спрос и предложение:",
+            desc: "Причины, заставляющие кривые спроса и предложения сдвигаться на графиках.",
+            type: "interactive",
+            items: [
+              { text: "ценовые", desc: "изменение самой цены на данный конкретный товар (движение вдоль кривой графика)." },
+              { text: "неценовые", desc: "внешние социальные, экономические и политические обстоятельства (сдвигают всю кривую графика вправо или влево)." }
+            ]
+          },
+          {
+            title: "3. Неценовые факторы спроса:",
+            desc: "Причины, заставляющие людей покупать больше или меньше товаров, даже если их цена не менялась.",
+            type: "interactive",
+            items: [
+              { text: "уровень доходов", desc: "если зарплаты в стране растут, люди начинают покупать больше дорогих товаров и меньше дешевых заменителей." },
+              { text: "ожидание изменения цен", desc: "если по телевизору объявили о скором подорожании гречки, люди в панике бросятся её скупать (ажиотажный спрос)." },
+              { text: "реклама, мода, вкусы и др.", desc: "удачная маркетинговая кампания или тренд в соцсетях может резко поднять спрос на совершенно бесполезную вещь." }
+            ]
+          },
+          {
+            title: "4. Неценовые факторы предложения:",
+            desc: "Причины, заставляющие заводы производить больше или меньше товаров при неизменной рыночной цене.",
+            type: "interactive",
+            items: [
+              { text: "количество продавцов", desc: "если на рынок выходят новые китайские фабрики, общее предложение товара на рынке резко возрастает." },
+              { text: "цены на ресурсы", desc: "если дорожает нефть и электричество, производство становится невыгодным, и фабрики сокращают выпуск товаров." },
+              { text: "технологии производства и др.", desc: "внедрение новых роботизированных станков позволяет производить в 10 раз больше деталей за те же деньги, увеличивая предложение." }
+            ]
+          }
+        ]
+      },
+      {
+        title: "Эластичность спроса и предложения",
+        titleDesc: "Эластичность – это экономический показатель, отражающий степень чувствительности (реакции) спроса или предложения на изменение цены товара или уровня доходов потребителей.",
+        categories: [
+          { 
+            title: "1. Спрос и предложение как элементы рыночного механизма.", 
+            desc: "Базовые силы, взаимодействие которых формирует равновесную цену и определяет объемы производства в экономике.", 
+            type: "static" 
+          },
+          {
+            title: "2. Зависимость величины спроса и величины предложения от цены:",
+            desc: "Фундаментальные законы классической рыночной экономики.",
+            type: "interactive",
+            items: [
+              { text: "закон спроса", desc: "обратная зависимость: при повышении цены товара покупатели хотят покупать его меньше (и наоборот)." },
+              { text: "закон предложения", desc: "прямая зависимость: при повышении цены товара продавцы стремятся произвести и продать его как можно больше." }
+            ]
+          },
+          {
+            title: "3. Виды эластичности спроса:",
+            desc: "Показатели того, как сильно отреагируют покупатели на различные экономические шоки.",
+            type: "interactive",
+            items: [
+              { text: "по цене", desc: "насколько процентов упадут продажи, если мы поднимем цену товара на 1%." },
+              { text: "по доходу", desc: "насколько сильно вырастут продажи деликатесов, если зарплаты в стране увеличатся." },
+              { text: "перекрестная эластичность", desc: "насколько изменятся продажи чая, если резко подорожает кофе (товары-заменители)." }
+            ]
+          },
+          { 
+            title: "4. Товары эластичного и неэластичного спроса.", 
+            desc: "Эластичный спрос: предметы роскоши (если они подорожают, люди легко от них откажутся). Неэластичный спрос: хлеб, соль, жизненно важные лекарства (люди будут их покупать даже при сильном росте цен).", 
+            type: "static" 
+          },
+          {
+            title: "5. Виды эластичности предложения:",
+            desc: "Реакция заводов и продавцов на изменение рыночной конъюнктуры.",
+            type: "interactive",
+            items: [
+              { text: "эластичное предложение", desc: "производители могут моментально увеличить выпуск товара в ответ на рост цен (например, пошив простых футболок)." },
+              { text: "неэластичное предложение", desc: "производители физически не могут быстро увеличить выпуск, даже если цены взлетели (например, выращивание пшеницы занимает месяцы)." }
+            ]
+          },
+          {
+            title: "6. Факторы эластичности предложения:",
+            desc: "Объективные причины, не позволяющие фабрикам реагировать на спрос мгновенно.",
+            type: "interactive",
+            items: [
+              { text: "скорость и возможность перестройки производства", desc: "завод по сборке самолетов не сможет за один день перестроиться на выпуск автомобилей." },
+              { text: "труднодоступность и сезонность ресурсов", desc: "невозможно произвести больше клубничного варенья зимой, так как ягоды растут только летом." },
+              { text: "срок хранения товаров", desc: "скоропортящиеся продукты (свежая рыба) имеют неэластичное предложение: продавец вынужден сбросить цену, чтобы товар не сгнил." }
+            ]
+          }
+        ]
+      },
+      {
+        title: "Цена и рыночное ценообразование",
+        titleDesc: "Цена – это количество денег, в обмен на которые продавец готов передать единицу товара. Процесс формирования цены является сердцем рыночной экономики.",
+        categories: [
+          { 
+            title: "1. Понятие цены.", 
+            desc: "Денежное выражение объективной стоимости товара или услуги, выступающее главным ориентиром для всех субъектов рынка.", 
+            type: "static" 
+          },
+          {
+            title: "2. Функции цены:",
+            desc: "Важнейшая информационная и регулирующая роль, которую цены играют в экономике.",
+            type: "interactive",
+            items: [
+              { text: "информационная", desc: "цена подает сигнал: если цены на бензин растут, значит в экономике возник дефицит нефти." },
+              { text: "стимулирующая", desc: "высокие цены заставляют бизнесменов активнее производить дефицитный товар ради огромной прибыли." },
+              { text: "распределяющая и др.", desc: "цены отсекают бедных потребителей, распределяя редкие, дорогие блага только среди тех, кто может за них заплатить." }
+            ]
+          },
+          {
+            title: "3. Подходы к ценообразованию:",
+            desc: "Стратегии и методы, с помощью которых бизнесмены назначают ценник на свой продукт.",
+            type: "interactive",
+            items: [
+              { text: "наценка на себестоимость товара", desc: "самый простой метод: подсчитать все затраты (сырье, свет, зарплаты) и накинуть сверху 20% желаемой прибыли." },
+              { text: "управление себестоимостью товара", desc: "попытка снизить внутренние затраты (например, уволить часть рабочих), чтобы предложить рынку самую низкую цену." },
+              { text: "ориентация на цены конкурентов и др.", desc: "изучение прайс-листов соседних магазинов и установка аналогичной или чуть меньшей цены для перехвата клиентов." }
+            ]
+          },
+          {
+            title: "4. Влияние цены на состояние рынка:",
+            desc: "Последствия нарушения хрупкого рыночного баланса.",
+            type: "interactive",
+            items: [
+              { text: "затоваривание (объём предложения превышает объём спроса)", desc: "возникает, если продавец задрал слишком высокую цену: склады забиты товаром, а люди отказываются его покупать." },
+              { text: "дефицит (объём спроса превышает объём предложения)", desc: "возникает, если цена установлена слишком низко (или заморожена государством): товар мгновенно сметают с полок, образуются пустые магазины и очереди." },
+              { text: "рыночное равновесие (объём спроса равен объёму предложения)", desc: "идеальное состояние, когда цена устраивает всех: товар раскупается полностью, без остатков и без очередей." }
+            ]
+          }
+        ]
+      },
+      {
+        title: "Фирма в экономике",
+        titleDesc: "Фирма – это коммерческая организация, приобретающая факторы производства с целью создания и продажи материальных благ и услуг для получения максимальной прибыли.",
+        categories: [
+          { 
+            title: "1. Понятие фирмы.", 
+            desc: "Самостоятельный, юридически независимый субъект хозяйствования, осуществляющий коммерческую производственную деятельность.", 
+            type: "static" 
+          },
+          {
+            title: "2. Цели деятельности фирмы:",
+            desc: "Главные стратегические ориентиры, ради которых создается и работает бизнес.",
+            type: "interactive",
+            items: [
+              { text: "максимизация прибыли", desc: "основная и главная цель любого бизнеса в рыночной экономике – заработать как можно больше чистых денег для владельцев." },
+              { text: "максимизация продаж", desc: "попытка захватить максимальную долю рынка и выдавить конкурентов, часто даже жертвуя сиюминутной прибылью (демпинг)." },
+              { text: "максимизация темпов роста и др.", desc: "стремительное расширение бизнеса, открытие новых филиалов в других странах и увеличение стоимости акций компании." }
+            ]
+          },
+          {
+            title: "3. Функции фирмы:",
+            desc: "Колоссальная роль, которую коммерческие предприятия играют в масштабах всего государства.",
+            type: "interactive",
+            items: [
+              { text: "аккумулирование ресурсов", desc: "фирма собирает воедино разрозненные капиталы, закупает сырье, станки и объединяет труд сотен рабочих под одной крышей." },
+              { text: "производство товаров и услуг", desc: "непосредственное создание тех самых жизненно важных благ, в которых ежедневно нуждается общество." },
+              { text: "создание рабочих мест и др.", desc: "одна из важнейших социальных функций: обеспечение населения стабильной зарплатой и снижение уровня безработицы." }
+            ]
+          },
+          {
+            title: "4. Показатели деятельности фирмы:",
+            desc: "Экономические метрики, позволяющие оценить успешность и здоровье предприятия.",
+            type: "interactive",
+            items: [
+              { text: "объём производства", desc: "физическое количество выпущенной продукции (штук, тонн) за определенный период." },
+              { text: "рентабельность", desc: "главный показатель эффективности: отношение полученной чистой прибыли к общим затратам предприятия." },
+              { text: "фондоотдача", desc: "показатель того, насколько эффективно фирма использует свои станки и оборудование." },
+              { text: "выручка и др.", desc: "грязный, общий объем денежных средств, полученных от реализации всей продукции (до вычета налогов и издержек)." }
+            ]
+          },
+          {
+            title: "5. Издержки в деятельности фирмы и их виды:",
+            desc: "Любые финансовые затраты, которые фирма несет в процессе производства товаров.",
+            type: "interactive",
+            items: [
+              { text: "внешние и внутренние", desc: "внешние (бухгалтерские) – реальные выплаты поставщикам; внутренние – скрытая упущенная выгода владельца от альтернативного использования своих ресурсов." },
+              { text: "постоянные, переменные", desc: "постоянные не зависят от объема выпуска (аренда помещения); переменные растут вместе с ростом производства (закупка сырья, сдельная зарплата)." }
+            ]
+          },
+          {
+            title: "6. Виды прибыли фирмы:",
+            desc: "Различные методы бухгалтерского и экономического подсчета успешности бизнеса.",
+            type: "interactive",
+            items: [
+              { text: "бухгалтерская", desc: "разница между общей выручкой и всеми реальными, документально подтвержденными (внешними) издержками фирмы." },
+              { text: "экономическая", desc: "разница между выручкой и абсолютно всеми издержками (как внешними, так и внутренними скрытыми издержками)." },
+              { text: "нормальная", desc: "минимальный уровень дохода предпринимателя, который удерживает его в этом бизнесе и не дает уйти в другую отрасль." }
+            ]
+          }
+        ]
+      },
+      {
+        title: "Финансирование бизнеса",
+        titleDesc: "Финансирование бизнеса – это процесс обеспечения предприятия необходимыми финансовыми ресурсами для поддержания его текущей операционной деятельности и обеспечения дальнейшего развития.",
+        categories: [
+          { 
+            title: "1. Понятие финансирования бизнеса.", 
+            desc: "Непрерывный процесс пополнения денежных фондов предприятия для закупки сырья, выплаты зарплат и расширения производства.", 
+            type: "static" 
+          },
+          {
+            title: "2. Цели финансирования бизнеса:",
+            desc: "Ради чего предприниматель ищет новые денежные вливания.",
+            type: "interactive",
+            items: [
+              { text: "масштабирование бизнеса", desc: "открытие новых заводов, филиалов или магазинов в других регионах или странах." },
+              { text: "запуск новых продуктов", desc: "инвестиции в научные разработки (R&D) для создания инновационных товаров, чтобы обойти конкурентов." },
+              { text: "компенсация падения продаж и др.", desc: "покрытие текущих кассовых разрывов, спасение от банкротства в период жесткого экономического кризиса." }
+            ]
+          },
+          {
+            title: "3. Источники финансирования:",
+            desc: "Два глобальных пути поиска денег для компании.",
+            type: "interactive",
+            items: [
+              { text: "внешние", desc: "привлечение денежных средств со стороны, от кредиторов, инвесторов или государства." },
+              { text: "внутренние", desc: "использование собственных, заработанных и накопленных резервов самой фирмы." }
+            ]
+          },
+          {
+            title: "4. Виды внешних источников финансирования:",
+            desc: "Откуда взять чужие деньги на развитие.",
+            type: "interactive",
+            items: [
+              { text: "кредитование", desc: "получение крупных займов в коммерческих банках под определенный процент (деньги придется возвращать)." },
+              { text: "выпуск ценных бумаг", desc: "эмиссия акций (поиск совладельцев бизнеса) или облигаций (заем у населения) на фондовых биржах." },
+              { text: "гранты, дотации и др.", desc: "безвозмездная финансовая помощь от государства, особенно часто выдаваемая сельскому хозяйству или инновационному бизнесу." }
+            ]
+          },
+          {
+            title: "5. Виды внутренних источников финансирования:",
+            desc: "Скрытые денежные резервы самого предприятия.",
+            type: "interactive",
+            items: [
+              { text: "чистая прибыль", desc: "часть заработанных денег, которую владельцы решают не тратить на себя, а реинвестировать (вложить) обратно в покупку станков." },
+              { text: "амортизационные отчисления", desc: "специальный фонд, в который фирма регулярно откладывает часть выручки для замены стареющего и ломающегося оборудования." },
+              { text: "резервы от экономии и др.", desc: "средства, высвободившиеся в результате жесткой оптимизации затрат (например, после внедрения энергосберегающих ламп)." }
+            ]
+          },
+          { 
+            title: "6. Достоинства и недостатки внешних и внутренних источников финансирования.", 
+            desc: "Внутренние источники безопасны (никому не должен), но их объем ограничен. Внешние источники дают доступ к огромным суммам, но грозят банкротством при невыплате кредита или потерей контроля над фирмой при продаже акций.", 
+            type: "static" 
+          }
+        ]
+      },
+      {
+        title: "Деньги и их функции",
+        titleDesc: "Деньги – это универсальный эквивалент, служащий мерой стоимости любых товаров и услуг, способный непосредственно на них обмениваться.",
+        categories: [
+          { 
+            title: "1. Понятие денег.", 
+            desc: "Особый, специфический товар, выполняющий роль всеобщего эквивалента при обмене других товаров.", 
+            type: "static" 
+          },
+          {
+            title: "2. Виды денег:",
+            desc: "Формы существования денежной массы в современной экономике.",
+            type: "interactive",
+            items: [
+              { text: "наличные", desc: "физические бумажные банкноты и металлические монеты, передаваемые из рук в руки." },
+              { text: "безналичные", desc: "электронные записи на банковских счетах, переводимые с помощью пластиковых карт и мобильных приложений." }
+            ]
+          },
+          {
+            title: "3. Свойства денег:",
+            desc: "Физические и экономические качества, делающие деньги идеальным средством обмена.",
+            type: "interactive",
+            items: [
+              { text: "делимость", desc: "способность легко делиться на мелкие части для совершения мелких покупок (сдача)." },
+              { text: "узнаваемость", desc: "деньги должны быть легко узнаваемыми и трудно подделываемыми (водяные знаки, голограммы)." },
+              { text: "портативность", desc: "деньги имеют малый вес и занимают мало места, их удобно носить в кошельке (в отличие от мешков с золотом)." },
+              { text: "высокая ликвидность и др.", desc: "абсолютная способность денег моментально и без потерь обмениваться на любой другой товар на рынке." }
+            ]
+          },
+          {
+            title: "4. Функции денег:",
+            desc: "Роль, которую деньги исторически выполняют в хозяйственной жизни людей.",
+            type: "interactive",
+            items: [
+              { text: "средство обмена", desc: "роль посредника (деньги выступают мимолетным передаточным звеном) в актах купли-продажи: товар – деньги – товар." },
+              { text: "средство платежа", desc: "используются при погашении долговых обязательств, уплате налогов, выдаче зарплаты (когда движение денег не сопровождается встречным движением товара)." },
+              { text: "средство накопления и др.", desc: "способность денег сохранять свою покупательную способность в будущем (создание заначек, депозитов)." }
+            ]
+          },
+          { 
+            title: "5. Денежная масса и проблемы денежного обращения.", 
+            desc: "Денежная масса – это общее количество всех наличных и безналичных денег в экономике. Главная проблема – это инфляция, возникающая, когда масса напечатанных бумажных денег сильно превышает количество реально произведенных товаров.", 
+            type: "static" 
+          }
+        ]
+      },
+      {
+        title: "Инфляция как экономическое явление",
+        titleDesc: "Инфляция – это процесс обесценивания денег, который проявляется в виде долговременного и устойчивого повышения общего уровня цен на товары и услуги.",
+        categories: [
+          { 
+            title: "1. Понятие инфляции.", 
+            desc: "Обесценивание бумажных денег, проявляющееся в устойчивом росте цен на товары без реального улучшения их качества.", 
+            type: "static" 
+          },
+          {
+            title: "2. Виды инфляции:",
+            desc: "Классификация инфляционных процессов по причинам, скорости и форме протекания.",
+            type: "interactive",
+            items: [
+              { text: "по причинам: инфляция спроса, инфляция предложения", desc: "спроса – когда у населения слишком много денег и они скупают всё (дефицит товара); предложения – когда растут затраты заводов на сырье (нефть), и они вынуждены поднимать цены." },
+              { text: "по темпам: умеренная, галопирующая, гиперинфляция", desc: "умеренная (ползучая) – до 10% в год (полезна для экономики); галопирующая – скачки до 100-200%; гиперинфляция – свыше 1000% (крах финансовой системы)." },
+              { text: "по форме проявления: открытая, подавленная", desc: "открытая характерна для рыночной экономики (явный рост цен на ценниках); подавленная (скрытая) – для командной (государство запрещает повышать цены, что вызывает тотальный дефицит и пустые полки)." }
+            ]
+          },
+          {
+            title: "3. Негативные последствия инфляции:",
+            desc: "Угрозы и разрушительный вред, который инфляция наносит населению и бизнесу.",
+            type: "interactive",
+            items: [
+              { text: "обесценивание сбережений", desc: "деньги, отложенные пенсионерами «под матрасом», сгорают, теряя свою покупательную способность." },
+              { text: "сокращение реальных доходов населения", desc: "при фиксированной зарплате (у бюджетников) человек может купить всё меньше реальных продуктов из-за растущих цен." },
+              { text: "замедление темпов экономического роста и др.", desc: "бизнес отказывается от долгосрочных инвестиций и брать кредиты, так как невозможно спрогнозировать цены на годы вперед." }
+            ]
+          },
+          {
+            title: "4. Меры антиинфляционной политики государства:",
+            desc: "Жесткие действия Центрального Банка и Правительства по спасению национальной валюты.",
+            type: "interactive",
+            items: [
+              { text: "сдерживание эмиссии денег", desc: "полная остановка печатного станка: Центральный Банк прекращает выпуск ничем не обеспеченных купюр." },
+              { text: "сокращение государственных расходов", desc: "режим жесткой экономии бюджета: отмена крупных строек, урезание социальных программ для уменьшения денежной массы в обороте." },
+              { text: "замораживание роста зарплат и пенсий и др.", desc: "непопулярная, но необходимая мера, не позволяющая населению выплескивать на рынок новые порции необеспеченных денег (борьба со спиралью «зарплата-цены»)." }
+            ]
+          }
+        ]
+      },
+      {
+        title: "Финансовые институты",
+        titleDesc: "Финансовые институты – это коммерческие и государственные организации, осуществляющие операции с деньгами, ценными бумагами и выступающие посредниками между теми, у кого есть свободные деньги, и теми, кто в них нуждается.",
+        categories: [
+          { 
+            title: "1. Понятие финансового института.", 
+            desc: "Организация-посредник на финансовом рынке, привлекающая свободные денежные средства населения и бизнеса и размещающая их под проценты.", 
+            type: "static" 
+          },
+          {
+            title: "2. Виды финансовых институтов:",
+            desc: "Основные игроки, вращающие колоссальные суммы в кровеносной системе экономики.",
+            type: "interactive",
+            items: [
+              { text: "банки", desc: "главные финансовые посредники: привлекают вклады населения и выдают эти деньги в виде кредитов бизнесу." },
+              { text: "страховые компании", desc: "организации, собирающие страховые взносы и выплачивающие компенсации клиентам при наступлении несчастных случаев (ДТП, пожары)." },
+              { text: "инвестиционные компании", desc: "фонды, которые собирают деньги множества мелких вкладчиков и профессионально вкладывают их в перспективные акции на бирже." },
+              { text: "микрофинансовые организации и др.", desc: "компании, выдающие крайне рискованные, быстрые и небольшие займы населению под очень высокий ежедневный процент." }
+            ]
+          },
+          {
+            title: "3. Функции финансовых институтов:",
+            desc: "Роль банков и фондов в развитии национальной экономики.",
+            type: "interactive",
+            items: [
+              { text: "сбережение финансовых активов", desc: "предоставление надежных сейфов и депозитных счетов, спасающих деньги граждан от инфляции и квартирных краж." },
+              { text: "формирование инвестиционного капитала", desc: "превращение миллионов мелких вкладов пенсионеров в один гигантский кредит для постройки нового завода." },
+              { text: "защита и распределение финансовых рисков", desc: "страховые компании берут на себя риски банкротств, пожаров и катастроф, защищая бизнес от разорения." },
+              { text: "организация валютных операций и др.", desc: "обеспечение международной торговли путем беспрепятственного обмена рублей на доллары или юани." }
+            ]
+          },
+          {
+            title: "4. Виды финансовых услуг:",
+            desc: "Конкретные коммерческие предложения институтов для населения и юридических лиц.",
+            type: "interactive",
+            items: [
+              { text: "банковская услуга", desc: "открытие дебетовых карт, оформление ипотеки, выдача потребительских кредитов наличными." },
+              { text: "услуга на рынке ценных бумаг", desc: "брокерские услуги: покупка и продажа акций и облигаций на бирже по поручению клиента." },
+              { text: "услуга по договору лизинга", desc: "долгосрочная аренда дорогостоящего оборудования (например, экскаваторов) с правом их последующего выкупа фирмой." },
+              { text: "страховая услуга и др.", desc: "страхование жизни, медицинское страхование (ДМС), автострахование (КАСКО, ОСАГО)." }
+            ]
+          }
+        ]
+      },
+      {
+        title: "Финансовый рынок",
+        titleDesc: "Финансовый рынок – это система отношений, возникающих в процессе обмена экономическими благами с использованием денег в качестве актива-посредника; это место, где торгуют деньгами, кредитами и валютой.",
+        categories: [
+          { 
+            title: "1. Понятие финансового рынка.", 
+            desc: "Специфический рынок, на котором товаром выступают сами деньги, иностранная валюта и разнообразные ценные бумаги.", 
+            type: "static" 
+          },
+          {
+            title: "2. Сегменты финансового рынка:",
+            desc: "Специализированные отделы большого финансового базара.",
+            type: "interactive",
+            items: [
+              { text: "рынок ссудного капитала", desc: "рынок, на котором торгуют банковскими кредитами: деньги выдаются на строго определенный срок под процент." },
+              { text: "фондовый рынок", desc: "важнейшая часть экономики: рынок ценных бумаг (биржи), где торгуют долями в компаниях (акциями)." },
+              { text: "валютный рынок", desc: "место, где происходит торговля и обмен иностранными валютами (Forex), устанавливаются обменные курсы." },
+              { text: "долговой рынок и др.", desc: "рынок государственных и корпоративных облигаций, где государства и фирмы занимают деньги у населения." }
+            ]
+          },
+          {
+            title: "3. Объекты финансового рынка:",
+            desc: "Специфические, нематериальные товары, которые покупают и продают финансисты.",
+            type: "interactive",
+            items: [
+              { text: "валюты", desc: "национальные и международные денежные единицы (доллары, евро, рубли)." },
+              { text: "ценные бумаги", desc: "документы, подтверждающие право владения бизнесом или право на получение долга (акции, векселя)." },
+              { text: "драгоценные металлы и др.", desc: "обезличенные металлические счета, золото и платина, выступающие в роли защитного финансового актива." }
+            ]
+          },
+          {
+            title: "4. Участники финансового рынка:",
+            desc: "Главные субъекты, обеспечивающие постоянный оборот капиталов.",
+            type: "interactive",
+            items: [
+              { text: "банки", desc: "крупнейшие игроки, аккумулирующие триллионы рублей на депозитах и диктующие ставки по кредитам." },
+              { text: "небанковские кредитные организации", desc: "ломбарды, платежные системы, клиринговые центры, не имеющие права открывать банковские счета гражданам." },
+              { text: "страховые организации", desc: "накапливают огромные фонды из страховых взносов и активно инвестируют их на фондовом рынке." },
+              { text: "микрофинансовые организации и др.", desc: "выдают займы под высокие проценты лицам, которым отказали классические банки." }
+            ]
+          },
+          {
+            title: "5. Виды финансовых услуг:",
+            desc: "Услуги, предоставляемые профессиональными участниками рынка обычным гражданам.",
+            type: "interactive",
+            items: [
+              { text: "банковская услуга", desc: "ведение зарплатных счетов, переводы по СБП, выдача кредитных карт." },
+              { text: "услуга на рынке ценных бумаг", desc: "услуги брокеров и депозитариев (хранение ценных бумаг), открытие ИИС (индивидуальных инвестиционных счетов)." },
+              { text: "услуга по договору лизинга", desc: "предоставление дорогостоящего транспорта или станков в финансовую аренду бизнесу." },
+              { text: "страховая услуга и др.", desc: "оценка рисков и выплата компенсаций при наступлении страхового случая (аварии)." }
+            ]
+          }
+        ]
+      },
+      {
+        title: "Ценные бумаги",
+        titleDesc: "Ценная бумага – это документ установленной формы и реквизитов, удостоверяющий имущественные права, осуществление или передача которых возможны только при его предъявлении.",
+        categories: [
+          { 
+            title: "1. Понятие ценной бумаги.", 
+            desc: "Строго формализованный финансовый документ, закрепляющий имущественные (денежные) права своего владельца.", 
+            type: "static" 
+          },
+          {
+            title: "2. Признаки ценной бумаги:",
+            desc: "Юридические и экономические особенности, отличающие ценную бумагу от обычной долговой расписки на салфетке.",
+            type: "interactive",
+            items: [
+              { text: "закрепляет имущественные права", desc: "владелец бумаги имеет законное право требовать выплаты дивидендов, возврата долга или доли в имуществе завода." },
+              { text: "оборотоспособность", desc: "бумагу можно свободно, законно и быстро продать, подарить или передать по наследству любому другому лицу на рынке." },
+              { text: "выпуск регулируется государством", desc: "нельзя просто напечатать акции на принтере; их эмиссия (выпуск) жестко контролируется законами и Центральным Банком." },
+              { text: "стандартность и серийность и др.", desc: "бумаги одного выпуска абсолютно идентичны друг другу, имеют стандартные реквизиты (серии и номера) и равные права." }
+            ]
+          },
+          {
+            title: "3. Основные виды ценных бумаг:",
+            desc: "Юридически признанные в РФ инструменты фондового и долгового рынка.",
+            type: "interactive",
+            items: [
+              { text: "акция", desc: "долевая ценная бумага, делающая ее владельца совладельцем (хозяином) бизнеса с правом на часть прибыли." },
+              { text: "облигация", desc: "долговая ценная бумага: расписка о том, что компания или государство заняло у вас деньги и обязуется вернуть их с процентом." },
+              { text: "вексель", desc: "письменное, безусловное долговое обязательство строго установленной формы (часто используется в расчетах между фирмами)." },
+              { text: "чек и др.", desc: "поручение банку выплатить указанную в нем сумму денег предъявителю чека." }
+            ]
+          },
+          {
+            title: "4. Виды акций:",
+            desc: "Деление акций по объему предоставляемых прав на управление корпорацией.",
+            type: "interactive",
+            items: [
+              { text: "привилегированные", desc: "не дают права голосовать на собраниях акционеров, но гарантируют выплату строго фиксированного, стабильного дивиденда." },
+              { text: "обыкновенные", desc: "дают полное право голоса (участие в управлении фирмой), но дивиденды по ним не гарантированы и зависят от решения совета директоров." }
+            ]
+          },
+          { 
+            title: "5. Надежность и доходность ценных бумаг.", 
+            desc: "Железный закон фондового рынка: чем выше потенциальная доходность (прибыль) ценной бумаги, тем ниже её надежность и колоссальнее риск потери всех денег (и наоборот). Государственные облигации надежны, но приносят мало денег, а акции молодых стартапов могут озолотить, но чаще всего разоряют инвестора.", 
+            type: "static" 
+          }
+        ]
+      },
+      {
+        title: "Банковская система",
+        titleDesc: "Банковская система – это совокупность действующих в стране национальных банков, кредитных учреждений и отдельных экономических организаций, выполняющих банковские операции.",
+        categories: [
+          { 
+            title: "1. Понятие банковской системы.", 
+            desc: "Совокупность всех банков и кредитных учреждений государства, объединенных едиными правилами и взаимосвязями.", 
+            type: "static" 
+          },
+          {
+            title: "2. Структура банковской системы:",
+            desc: "Двухуровневое иерархическое устройство финансовой системы в большинстве современных государств (включая РФ).",
+            type: "interactive",
+            items: [
+              { text: "коммерческие банки", desc: "нижний, базовый (второй) уровень: тысячи частных и государственных банков, обслуживающих напрямую население и бизнес (выдают кредиты)." },
+              { text: "центральный банк", desc: "верхний (первый) уровень: главный, независимый государственный банк, не работающий с гражданами, но жестко управляющий всеми коммерческими банками." }
+            ]
+          },
+          {
+            title: "3. Функции коммерческих банков:",
+            desc: "Ежедневная рутинная работа банковских учреждений ради получения прибыли.",
+            type: "interactive",
+            items: [
+              { text: "привлечение вкладов", desc: "аккумулирование (сбор) свободных денег у населения под небольшой процент на депозиты." },
+              { text: "кредитование физических и юридических лиц", desc: "выдача собранных денег в долг населению (на квартиры) и бизнесу (на заводы) под высокий процент." },
+              { text: "расчетно-кассовые операции и др.", desc: "проведение платежей между компаниями, обслуживание пластиковых карт, выдача наличных через банкоматы." }
+            ]
+          },
+          {
+            title: "4. Виды коммерческих банков:",
+            desc: "Специализация банков на определенных видах финансовых услуг.",
+            type: "interactive",
+            items: [
+              { text: "инвестиционные", desc: "специализируются на операциях с ценными бумагами и финансировании крупных корпоративных проектов." },
+              { text: "ипотечные", desc: "выдают долгосрочные кредиты исключительно под залог недвижимости (квартир, земли)." },
+              { text: "сберегательные и др.", desc: "сосредоточены на работе с мелкими вкладами широких слоев населения." }
+            ]
+          },
+          {
+            title: "5. Виды банковских операций:",
+            desc: "Как банки зарабатывают свои огромные капиталы.",
+            type: "interactive",
+            items: [
+              { text: "пассивные", desc: "операции по привлечению чужих денег в банк: прием вкладов, выпуск собственных облигаций (банк выступает в роли заемщика)." },
+              { text: "активные", desc: "операции по размещению уже собранных средств: выдача кредитов под процент, покупка банком акций на бирже (банк выступает кредитором и инвестором)." }
+            ]
+          },
+          {
+            title: "6. Функции центрального банка:",
+            desc: "Уникальные, монопольные права и обязанности мегарегулятора экономики (Банка России).",
+            type: "interactive",
+            items: [
+              { text: "эмиссия национальной валюты", desc: "абсолютная монополия: только ЦБ имеет право печатать наличные бумажные деньги и чеканить монеты в государстве." },
+              { text: "лицензирование банковской деятельности", desc: "выдача разрешений (лицензий) коммерческим банкам на работу и их жесткий отзыв при выявлении махинаций." },
+              { text: "установление правил проведения банковских операций и др.", desc: "управление учетной ставкой (ключевой ставкой) и хранение золотовалютных резервов страны." }
+            ]
+          }
+        ]
+      },
+      {
+        title: "Вклады и кредиты как финансовые услуги",
+        titleDesc: "Банки выступают посредниками, покупая свободные деньги у населения в виде вкладов по низкой ставке и продавая эти же деньги в виде кредитов по более высокой ставке. Эта разница (маржа) составляет прибыль банка.",
+        categories: [
+          { 
+            title: "1. Понятие финансовой услуги.", 
+            desc: "Профессиональная деятельность финансовых организаций, направленная на удовлетворение потребностей потребителя в денежных операциях.", 
+            type: "static" 
+          },
+          {
+            title: "2. Виды финансовых услуг:",
+            desc: "Базовые продукты, которые банки и фонды предлагают населению.",
+            type: "interactive",
+            items: [
+              { text: "вклады", desc: "передача клиентом своих свободных денег в банк на хранение с целью получения процентного дохода." },
+              { text: "кредиты", desc: "получение клиентом денег от банка в долг под процент на определенный срок." },
+              { text: "страхование и др.", desc: "покупка полиса для защиты от финансовых потерь при наступлении болезней или аварий." }
+            ]
+          },
+          {
+            title: "3. Виды вкладов:",
+            desc: "Классификация депозитов в зависимости от условий досрочного снятия денег.",
+            type: "interactive",
+            items: [
+              { text: "срочные", desc: "деньги кладутся на строго определенный срок (например, 1 год). Банк платит по ним высокий процент, но снять их досрочно без потери процентов нельзя." },
+              { text: "до востребования (бессрочные)", desc: "клиент может забрать свои деньги в любую секунду, но банк платит за них крошечный, почти нулевой процент." }
+            ]
+          },
+          {
+            title: "4. Принципы кредитования:",
+            desc: "Фундаментальные правила, без которых банк никогда не выдаст вам деньги.",
+            type: "interactive",
+            items: [
+              { text: "возвратность", desc: "самый главный принцип: все одолженные деньги должны быть возвращены банку в полном объеме." },
+              { text: "срочность", desc: "кредит всегда выдается на строго определенный срок, прописанный в договоре (например, на 5 лет)." },
+              { text: "платность", desc: "за саму возможность пользоваться чужими деньгами клиент обязан уплатить банку вознаграждение (процентную ставку)." }
+            ]
+          },
+          {
+            title: "5. Виды кредитования:",
+            desc: "Разновидности займов в зависимости от их целевого назначения.",
+            type: "interactive",
+            items: [
+              { text: "потребительское", desc: "кредит, выдаваемый физическим лицам на личные, повседневные нужды (покупка холодильника, оплата отпуска)." },
+              { text: "ипотечное", desc: "целевой, долгосрочный кредит исключительно на покупку недвижимости, которая тут же оформляется в залог банку." },
+              { text: "автокредит и др.", desc: "целевой заем на покупку транспортного средства, при котором ПТС часто остается в банке до полного погашения долга." }
+            ]
+          }
+        ]
+      },
+      {
+        title: "Предпринимательская деятельность",
+        titleDesc: "Предпринимательство – это самостоятельная, осуществляемая на свой страх и риск новаторская экономическая деятельность, направленная на систематическое получение прибыли от производства товаров или оказания услуг.",
+        categories: [
+          { 
+            title: "1. Понятие предпринимательства.", 
+            desc: "Самостоятельная, рисковая экономическая деятельность, направленная на систематическое получение прибыли в рамках закона.", 
+            type: "static" 
+          },
+          {
+            title: "2. Признаки предпринимательства:",
+            desc: "Специфические черты, отличающие бизнесмена от обычного наемного работника или чиновника.",
+            type: "interactive",
+            items: [
+              { text: "риск", desc: "предприниматель вкладывает свои собственные деньги и берет на себя всю ответственность за возможное банкротство (государство ему убытки не компенсирует)." },
+              { text: "новаторство", desc: "постоянный поиск новых, нестандартных идей, бизнес-моделей и технологий для обхода конкурентов." },
+              { text: "инициативность", desc: "человек действует по собственной воле, сам ищет клиентов и ни от кого не ждет приказов сверху." },
+              { text: "прибыль как основная цель и др.", desc: "в отличие от благотворительности, главная задача любого бизнеса – систематическое извлечение коммерческой выгоды." }
+            ]
+          },
+          {
+            title: "3. Функции предпринимательства:",
+            desc: "Колоссальная польза, которую бизнес приносит экономике всего государства.",
+            type: "interactive",
+            items: [
+              { text: "соединение факторов производства", desc: "предприниматель гениально комбинирует труд рабочих, станки (капитал) и природное сырье (землю) для создания готового товара." },
+              { text: "создание востребованного продукта", desc: "насыщение полок магазинов качественными товарами и услугами, в которых нуждается население." },
+              { text: "внедрение инноваций и др.", desc: "именно бизнес двигает научно-технический прогресс, финансируя разработку новых смартфонов и лекарств." }
+            ]
+          },
+          {
+            title: "4. Виды предпринимательства:",
+            desc: "Сферы, в которых люди делают бизнес.",
+            type: "interactive",
+            items: [
+              { text: "производственное", desc: "самый сложный и полезный вид: физическое создание материальных благ (строительство заводов, пошив одежды, фермерство)." },
+              { text: "коммерческое (торговое)", desc: "посредническая деятельность: покупка готового товара оптом подешевле и перепродажа его в розницу подороже (магазины, супермаркеты)." },
+              { text: "финансовое и др.", desc: "специфический бизнес, где объектом купли-продажи выступают сами деньги, валюта и кредиты (создание банков, бирж, ломбардов)." }
+            ]
+          },
+          {
+            title: "5. Формы организации предпринимательской деятельности:",
+            desc: "Юридические формы, в которых можно вести легальный бизнес в России.",
+            type: "interactive",
+            items: [
+              { text: "без образования юридического лица", desc: "Индивидуальное предпринимательство (ИП): самый простой статус для одного человека, но он отвечает по долгам всем своим личным имуществом." },
+              { text: "юридические лица", desc: "создание полноценных компаний (ООО, Акционерные общества), имеющих уставный капитал и разделяющих финансы фирмы и личные финансы владельцев." }
+            ]
+          }
+        ]
+      },
+      {
+        title: "Малое и среднее предпринимательство в РФ",
+        titleDesc: "Малый и средний бизнес (МСП) – это основа современной стабильной экономики, обеспечивающая массовую занятость населения, здоровую конкуренцию и быстрое внедрение инноваций на локальных рынках.",
+        categories: [
+          {
+            title: "1. Признаки предпринимательства:",
+            desc: "Базовые характеристики любой коммерческой активности.",
+            type: "interactive",
+            items: [
+              { text: "самостоятельная деятельность", desc: "бизнесмен сам принимает все управленческие решения и несет за них ответственность." },
+              { text: "цель – систематическое получение прибыли", desc: "разово проданный на Авито телефон не делает человека предпринимателем; это должна быть регулярная деятельность." },
+              { text: "обязательная регистрация в качестве юридического лица или индивидуального предпринимателя и др.", desc: "бизнес должен быть легальным, состоять на учете в налоговой и платить налоги." }
+            ]
+          },
+          {
+            title: "2. Признаки малого предприятия:",
+            desc: "Критерии закона, относящие фирму к малому бизнесу.",
+            type: "interactive",
+            items: [
+              { text: "не более 100 работников", desc: "жесткое ограничение по среднесписочной численности наемного персонала." },
+              { text: "предельный доход – 800 млн. рублей в год", desc: "если выручка превысит эту сумму, фирма потеряет налоговые льготы малого бизнеса." }
+            ]
+          },
+          {
+            title: "3. Признаки среднего предприятия:",
+            desc: "Критерии закона, относящие фирму к среднему бизнесу (золотая середина экономики).",
+            type: "interactive",
+            items: [
+              { text: "не более 250 работников", desc: "позволяет открывать небольшие фабрики или региональные торговые сети." },
+              { text: "предельный доход – 2 млрд. рублей в год", desc: "крупные финансовые обороты, не дотягивающие до статуса гигантских корпораций." }
+            ]
+          },
+          {
+            title: "4. Значение малого и среднего предпринимательства:",
+            desc: "Почему государство так сильно заинтересовано в поддержке мелких фирм.",
+            type: "interactive",
+            items: [
+              { text: "создание рабочих мест", desc: "в развитых странах малый бизнес дает работу более 50% всего населения, спасая от безработицы." },
+              { text: "повышение конкуренции на рынке", desc: "тысячи мелких пекарен или парикмахерских не дают монополистам взвинтить цены." },
+              { text: "развитие деловой среды и др.", desc: "МСП очень гибкое: оно мгновенно реагирует на изменение моды и спроса, быстро перестраивая производство." }
+            ]
+          },
+          { 
+            title: "5. Меры поддержки малого и среднего бизнеса в РФ.", 
+            desc: "Государство предоставляет МСП льготное налогообложение (упрощенная система – УСН), выдает субсидии на покупку оборудования, вводит надзорные «каникулы» (запрет на лишние проверки) и создает бизнес-инкубаторы.", 
+            type: "static" 
+          }
+        ]
+      },
+      {
+        title: "Рынок труда",
+        titleDesc: "Рынок труда – это специфическая среда экономических отношений, где формируется спрос и предложение на рабочую силу, а также устанавливается равновесная цена труда – заработная плата.",
+        categories: [
+          { 
+            title: "1. Понятие рынка труда.", 
+            desc: "Совокупность экономических и юридических процедур, позволяющих людям обменять свои трудовые услуги на деньги (заработную плату).", 
+            type: "static" 
+          },
+          {
+            title: "2. Субъекты рынка труда:",
+            desc: "Главные действующие лица, вступающие в трудовые отношения.",
+            type: "interactive",
+            items: [
+              { text: "наемные работники", desc: "люди, формирующие предложение труда: они продают свое время, знания и физические силы." },
+              { text: "работодатели", desc: "фирмы и предприниматели, формирующие спрос на труд: они покупают навыки работников для создания товаров." },
+              { text: "государство", desc: "регулятор, устанавливающий трудовой кодекс, МРОТ и защищающий права участников рынка." },
+              { text: "профсоюзы и др.", desc: "объединения работников, жестко борющиеся за повышение зарплат и улучшение условий труда." }
+            ]
+          },
+          {
+            title: "3. Особенности рынка труда:",
+            desc: "Специфика, радикально отличающая рынок труда от рынка обычных товаров (например, картошки).",
+            type: "interactive",
+            items: [
+              { text: "спрос на труд является производным", desc: "фабрика нанимает новых рабочих не просто так, а только в том случае, если у населения растет спрос на её продукцию." },
+              { text: "существует МРОТ – предельный уровень падения цены на труд", desc: "государство законодательно запрещает работодателям платить человеку меньше определенной суммы, даже если он на это согласен." },
+              { text: "продаются услуги труда, а не сами индивиды и др.", desc: "человек остается свободным гражданином: он лишь сдает свои навыки в аренду на 8 часов в день." }
+            ]
+          },
+          { 
+            title: "4. Заработная плата как цена на труд и факторы её формирования.", 
+            desc: "Заработная плата формируется стихийно. Она зависит от сложности и опасности работы, уровня образования работника, престижа профессии, а также от банальной нехватки (дефицита) кадров в конкретном регионе.", 
+            type: "static" 
+          },
+          {
+            title: "5. Тенденции в развитии рынка труда:",
+            desc: "Процессы, стремительно меняющие облик трудовых отношений в XXI веке.",
+            type: "interactive",
+            items: [
+              { text: "структурные изменения в спросе на профессии", desc: "отмирание профессий ручного труда (кассиры, грузчики) и взрывной рост спроса на IT-специалистов, инженеров и аналитиков." },
+              { text: "увеличение числа занятых в сфере услуг", desc: "в постиндустриальном обществе заводы автоматизируются, и большинство людей уходит работать в образование, медицину, торговлю и туризм." },
+              { text: "рост числа фриланс-работников и др.", desc: "переход к гибкому графику, массовая удаленная (дистанционная) работа вне классических душных офисов." }
+            ]
+          }
+        ]
+      },
+      {
+        title: "Безработица и политика занятости",
+        titleDesc: "Безработица – это социально-экономическое явление, при котором часть экономически активного, трудоспособного населения желает и готова работать, но не может найти подходящую работу.",
+        categories: [
+          { 
+            title: "1. Понятие безработицы.", 
+            desc: "Социально-экономическое явление, выражающееся в нехватке рабочих мест для экономически активного, желающего трудиться населения.", 
+            type: "static" 
+          },
+          {
+            title: "2. Виды безработицы:",
+            desc: "Классификация причин, по которым люди оказываются на улице.",
+            type: "interactive",
+            items: [
+              { text: "структурная", desc: "самая опасная форма: технологический прогресс убивает целые профессии (например, трубочистов или операторов ЭВМ), людям приходится переучиваться." },
+              { text: "фрикционная", desc: "естественная, добровольная безработица, когда человек сам уволился и просто тратит время на поиск более интересной или высокооплачиваемой должности." },
+              { text: "циклическая и др.", desc: "возникает в период тяжелого экономического кризиса: заводы закрываются и массово, миллионами увольняют рабочих всех специальностей." }
+            ]
+          },
+          {
+            title: "3. Последствия безработицы:",
+            desc: "Разрушительный экономический и социальный вред от нехватки рабочих мест.",
+            type: "interactive",
+            items: [
+              { text: "сокращение ВВП", desc: "огромная армия безработных не производит товары, что ведет к падению экономики и недополучению налогов в бюджет государства." },
+              { text: "рост социальной напряженности", desc: "обнищание масс провоцирует взрывной рост преступности, алкоголизма, суицидов и политических бунтов." },
+              { text: "снижение уровня жизни и др.", desc: "потеря стабильного дохода ломает судьбы семей, ведет к потере профессиональной квалификации (человек забывает навыки)." }
+            ]
+          },
+          {
+            title: "4. Меры активной политики занятости:",
+            desc: "Агрессивные действия государства, направленные на борьбу с самой причиной безработицы.",
+            type: "interactive",
+            items: [
+              { text: "поддержка предпринимательства", desc: "снижение налогов для бизнеса, чтобы фирмы могли открыть новые заводы и нанять туда безработных." },
+              { text: "организация общественных работ", desc: "наем государством толп безработных для ремонта дорог, уборки улиц и озеленения парков за минимальную зарплату." },
+              { text: "организация профессиональной переподготовки кадров и др.", desc: "бесплатное обучение бывших шахтеров или кассиров новым, востребованным IT-профессиям через биржи труда." }
+            ]
+          },
+          {
+            title: "5. Меры пассивной политики занятости:",
+            desc: "Действия государства, направленные на смягчение последствий (сглаживание боли) от потери работы.",
+            type: "interactive",
+            items: [
+              { text: "социальные выплаты", desc: "выплата пособий по безработице, чтобы люди банально не умерли от голода, пока ищут новое место." },
+              { text: "снижение пенсионного возраста и др.", desc: "отправка пожилых людей на пенсию раньше срока, чтобы освободить их рабочие места для активной молодежи." }
+            ]
+          }
+        ]
+      },
+      {
+        title: "Экономический рост и развитие",
+        titleDesc: "Экономический рост – это количественное увеличение и улучшение национального продукта. Экономическое развитие – более широкое понятие, включающее качественные, структурные изменения в экономике и повышение уровня жизни населения.",
+        categories: [
+          { 
+            title: "1. Понятие экономического роста.", 
+            desc: "Долговременное увеличение объемов реального ВВП как в абсолютных значениях, так и в расчете на каждого жителя страны.", 
+            type: "static" 
+          },
+          {
+            title: "2. Виды экономического роста:",
+            desc: "Два принципиально разных пути, по которым страна может наращивать свое богатство.",
+            type: "interactive",
+            items: [
+              { text: "интенсивный (повышение качества ресурсов)", desc: "рост за счет ума и технологий: внедрение роботов, переобучение рабочих, научные открытия (при том же количестве заводов производят в 10 раз больше)." },
+              { text: "экстенсивный (увеличение количества ресурсов)", desc: "рост за счет тупой массы: строительство еще 10 старых заводов, наем еще тысячи неквалифицированных рабочих, распашка новых диких земель." }
+            ]
+          },
+          { 
+            title: "3. Краткосрочный и долгосрочный экономический рост.", 
+            desc: "Краткосрочный рост часто вызван загрузкой простаивающих старых заводов. Настоящий (долгосрочный) рост требует фундаментальных инвестиций в науку, медицину и изменение самой структуры экономики.", 
+            type: "static" 
+          },
+          {
+            title: "4. Факторы долгосрочного экономического роста:",
+            desc: "Двигатели прогресса, гарантирующие стране процветание на десятилетия вперед.",
+            type: "interactive",
+            items: [
+              { text: "наращивание объёма ресурсов", desc: "поиск новых богатых месторождений нефти или редких металлов, приток мигрантов." },
+              { text: "инвестиции в технологии, человеческий капитал", desc: "массовое финансирование лучших университетов, медицины и научных лабораторий (R&D)." },
+              { text: "эффективная фискальная и монетарная политика и др.", desc: "грамотные действия правительства, создающие стабильную, бескризисную среду с низкими налогами для инвесторов." }
+            ]
+          },
+          { 
+            title: "5. Понятие экономического развития.", 
+            desc: "Процесс прохождения экономикой не только фаз бурного роста, но и фаз спада, сопровождающийся кардинальными изменениями структуры хозяйства (например, переход от аграрной экономики к индустриальной).", 
+            type: "static" 
+          },
+          {
+            title: "6. Показатели уровня экономического развития:",
+            desc: "Как мы можем объективно сравнить экономику Швейцарии и Зимбабве.",
+            type: "interactive",
+            items: [
+              { text: "ВВП на душу населения, ВНП на душу населения", desc: "главный математический критерий: сколько произведенного богатства приходится в среднем на одного жителя страны." },
+              { text: "отраслевая структура экономики", desc: "доля услуг, хай-тека и науки в ВВП (в отсталых странах доминирует примитивное сельское хозяйство, в развитых – IT и сфера услуг)." },
+              { text: "качество жизни населения и др.", desc: "гуманистические показатели: продолжительность жизни, уровень смертности, доступность хороших врачей и качественной еды." }
+            ]
+          }
+        ]
+      },
+      {
+        title: "Экономические циклы",
+        titleDesc: "Экономика никогда не растет по прямой линии. Экономический цикл – это волнообразные, периодически повторяющиеся колебания деловой активности, чередующие периоды бурного роста с разрушительными спадами (кризисами).",
+        categories: [
+          { 
+            title: "1. Понятие «экономический цикл».", 
+            desc: "Периодически повторяющиеся на протяжении лет колебания уровня экономической активности, чередование спадов и подъемов производства.", 
+            type: "static" 
+          },
+          {
+            title: "2. Виды экономических циклов:",
+            desc: "Классификация циклов в зависимости от их продолжительности и вызывающих причин.",
+            type: "interactive",
+            items: [
+              { text: "короткие", desc: "циклы Китчина (3-4 года), связанные с колебаниями мировых запасов товаров на складах предприятий." },
+              { text: "средние", desc: "циклы Жугляра (7-11 лет), связанные с износом и необходимостью массового обновления фабричного оборудования." },
+              { text: "длинные", desc: "волны Кондратьева (40-60 лет), связанные со сменой глобальных технологических укладов (например, эпоха пара, электричества, компьютеров)." }
+            ]
+          },
+          {
+            title: "3. Фазы экономического цикла:",
+            desc: "Четыре обязательных стадии, которые проходит любая экономика, как американские горки.",
+            type: "interactive",
+            items: [
+              { text: "подъём", desc: "бурный рост: заводы работают на полную мощность, безработицы почти нет, растут зарплаты и цены (из-за ажиотажного спроса)." },
+              { text: "пик", desc: "высшая, предельная точка: экономика перегрета, ресурсы исчерпаны, начинается перепроизводство товаров, которые никто не покупает." },
+              { text: "спад", desc: "рецессия (кризис): падение производства, массовые банкротства фирм, резкий рост безработицы и обнищание населения." },
+              { text: "оживление", desc: "постепенный выход со дна кризиса: медленный рост инвестиций, робкое открытие новых предприятий и наем рабочих." }
+            ]
+          },
+          {
+            title: "4. Причины циклического развития экономики:",
+            desc: "Внутренние (рыночные) и внешние (шоковые) факторы, раскачивающие экономическую лодку.",
+            type: "interactive",
+            items: [
+              { text: "изменение спроса, колебания инвестиций", desc: "внутренние причины: массовая паника инвесторов, резкое падение спроса на жилье или перепроизводство автомобилей." },
+              { text: "макроэкономическая политика государства", desc: "внутренние причины: грубые ошибки Центрального Банка (например, слишком высокие ставки по кредитам, убивающие бизнес)." },
+              { text: "войны, технологии, природно-климатические факторы и др.", desc: "внешние шоки: разрушительные мировые войны, пандемии (как COVID-19), засухи или внезапные гениальные научные прорывы." }
+            ]
+          },
+          { 
+            title: "5. Антициклическая (стабилизационная) политика государства.", 
+            desc: "Чтобы экономику не разорвало в клочья, государство сглаживает амплитуду колебаний: в период кризиса (спада) оно снижает налоги и раздает деньги, а в период бурного подъема (перегрева) – жестко повышает налоги, чтобы сбить инфляцию.", 
+            type: "static" 
+          }
+        ]
+      },
+      {
+        title: "Макроэкономические показатели и качество жизни",
+        titleDesc: "Чтобы понять, богатеет страна или беднеет, экономисты используют систему национальных счетов (СНС). Главный показатель – ВВП. Но цифры ВВП не могут показать самого главного – насколько счастливо живут люди.",
+        categories: [
+          {
+            title: "1. Показатели системы национальных счетов (СНС):",
+            desc: "Главные бухгалтерские метрики, измеряющие масштаб всей экономики государства.",
+            type: "interactive",
+            items: [
+              { text: "валовой внутренний продукт", desc: "ВВП – это общая рыночная стоимость абсолютно всех конечных товаров и услуг, произведенных за год на территории страны (неважно, нашими или иностранными фирмами)." },
+              { text: "валовой национальный продукт", desc: "ВНП – стоимость товаров, произведенных только фирмами данной страны (национальным капиталом), независимо от того, где находятся их заводы (дома или за рубежом)." },
+              { text: "валовой национальный доход и др.", desc: "ВНД – это весь ВВП плюс доходы, полученные гражданами из-за границы, минус доходы, вывезенные иностранцами из страны." }
+            ]
+          },
+          {
+            title: "2. Ограниченность показателей СНС для оценки качества жизни:",
+            desc: "Почему ВВП не является мерилом народного счастья.",
+            type: "interactive",
+            items: [
+              { text: "отражают только количество", desc: "ВВП не учитывает экологический ущерб: если построить грязный завод, ВВП вырастет, но люди начнут умирать от токсичного смога." },
+              { text: "дают усреднённые значения", desc: "ВВП на душу населения – это «средняя температура по больнице», скрывающая тот факт, что 1% населения владеет 90% богатств, а остальные голодают." },
+              { text: "анализируют не все виды экономической деятельности и др.", desc: "СНС в принципе не может учесть теневую (незаконную) экономику, а также бесплатный домашний труд женщин." }
+            ]
+          },
+          {
+            title: "3. Что включает качество жизни?",
+            desc: "Реальные, гуманистические параметры, определяющие комфорт существования человека.",
+            type: "interactive",
+            items: [
+              { text: "обеспеченность материальными благами (уровень жизни)", desc: "размер реальной зарплаты, доступность качественного жилья и здорового питания." },
+              { text: "доступность медицинской помощи", desc: "уровень развития больниц, бесплатность важнейших лекарств и высокая продолжительность жизни пенсионеров." },
+              { text: "уровень социальной и личной безопасности и др.", desc: "низкий уровень уличной преступности, отсутствие войн, чистая экология и свобода политического выбора." }
+            ]
+          },
+          {
+            title: "4. Индекс человеческого развития (ИЧР) и его показатели:",
+            desc: "Комплексный индекс ООН, используемый для честного сравнения стран.",
+            type: "interactive",
+            items: [
+              { text: "продолжительность жизни", desc: "индикатор состояния медицины, экологии и физического здоровья нации." },
+              { text: "индекс образования", desc: "уровень грамотности взрослого населения и доступность школ и университетов." },
+              { text: "ВВП на душу населения", desc: "индикатор реального материального богатства и покупательной способности граждан." }
+            ]
+          }
+        ]
+      },
+      {
+        title: "Государство в рыночной экономике",
+        titleDesc: "Даже самый свободный рынок имеет серьезные изъяны (провалы). Поэтому государство вынуждено выступать в роли ночного сторожа и арбитра, спасая экономику от монополий, безработицы и инфляции.",
+        categories: [
+          {
+            title: "1. Причины вмешательства государства в рыночную экономику:",
+            desc: "Провалы рынка: те проблемы, с которыми рыночный механизм физически не может справиться.",
+            type: "interactive",
+            items: [
+              { text: "невозможность рынка создавать общественные блага", desc: "частный бизнес никогда не будет бесплатно строить маяки, содержать полицию или армию, так как это не приносит коммерческой прибыли." },
+              { text: "наличие отрицательных внешних эффектов", desc: "бизнесу выгодно сливать ядовитые отходы в реку (экономия на фильтрах), и только государство может штрафами заставить его беречь экологию." },
+              { text: "дифференциация доходов и др.", desc: "свободный рынок беспощаден к старикам и инвалидам; государство вмешивается, чтобы собирать налоги с богатых и платить пенсии бедным." }
+            ]
+          },
+          {
+            title: "2. Функции государства в рыночной экономике:",
+            desc: "Ежедневная работа Правительства по поддержанию экономического здоровья страны.",
+            type: "interactive",
+            items: [
+              { text: "проведение антимонопольной политики", desc: "защита свободной конкуренции: дробление гигантских корпораций, запрет ценовых сговоров и поддержка малого бизнеса." },
+              { text: "проведение антиинфляционной политики", desc: "контроль за эмиссией (печатанием) денег, чтобы не допустить их обесценивания и роста цен в магазинах." },
+              { text: "борьба с безработицей и др.", desc: "создание государственных бирж труда, выплата пособий уволенным и организация бесплатных курсов переобучения." }
+            ]
+          },
+          {
+            title: "3. Методы государственного регулирования экономики:",
+            desc: "Классификация рычагов управления экономикой.",
+            type: "interactive",
+            items: [
+              { text: "прямые", desc: "административно-правовые методы: издание жестких законов, стандартов качества, лицензирование банков и прямые штрафы." },
+              { text: "косвенные", desc: "экономические методы: государство не приказывает, а лишь создает условия (повышает налоги или ставки), делая какое-то действие невыгодным для бизнеса." }
+            ]
+          },
+          {
+            title: "4. Методы косвенного регулирования экономики:",
+            desc: "Два главных экономических инструмента воздействия.",
+            type: "interactive",
+            items: [
+              { text: "монетарная политика", desc: "кредитно-денежная политика: управление экономикой через изменение количества денег в стране (осуществляется Центральным Банком)." },
+              { text: "фискальная политика", desc: "бюджетно-налоговая политика: управление экономикой через изменение налогов и государственных расходов (осуществляется Правительством)." }
+            ]
+          },
+          { 
+            title: "5. Инструменты фискальной и монетарной политики.", 
+            desc: "К инструментам фискальной политики относятся налоги, госзакупки и трансферты (пособия). К инструментам монетарной – учетная ставка (ключевая ставка), нормы обязательных резервов и операции на открытом рынке (с облигациями).", 
+            type: "static" 
+          }
+        ]
+      },
+      {
+        title: "Монетарная политика государства",
+        titleDesc: "Монетарная (кредитно-денежная) политика – это политика Центрального Банка, направленная на сглаживание экономических кризисов путем контроля над объемом денежной массы в стране.",
+        categories: [
+          { 
+            title: "1. Понятие монетарной политики.", 
+            desc: "Совокупность мероприятий Центрального Банка в области денежного обращения и кредита, направленных на регулирование макроэкономических процессов.", 
+            type: "static" 
+          },
+          {
+            title: "2. Цели монетарной политики:",
+            desc: "Стратегические задачи, которые ЦБ ставит перед собой.",
+            type: "interactive",
+            items: [
+              { text: "экономический рост", desc: "создание условий для дешевого кредитования бизнеса, чтобы строились новые заводы." },
+              { text: "полная занятость", desc: "стимулирование экономики для создания рабочих мест и минимизации безработицы." },
+              { text: "стабильность цен", desc: "главная цель: укрощение инфляции, чтобы национальная валюта не обесценивалась." }
+            ]
+          },
+          {
+            title: "3. Инструменты монетарной политики:",
+            desc: "Три мощнейших рычага, за которые дергает Центральный Банк.",
+            type: "interactive",
+            items: [
+              { text: "нормы обязательных банковских резервов (НОБР)", desc: "ЦБ заставляет все коммерческие банки хранить часть денег (резерв) в сейфах, не выдавая их в виде кредитов." },
+              { text: "учётная ставка", desc: "ключевая ставка: процент, под который Центральный Банк выдает кредиты обычным коммерческим банкам." },
+              { text: "операции на открытом рынке", desc: "покупка или продажа Центробанком государственных ценных бумаг (облигаций)." }
+            ]
+          },
+          {
+            title: "4. Сдерживающая монетарная политика (при буме):",
+            desc: "Политика «дорогих денег»: применяется, когда экономика перегрета и бешено растут цены (инфляция).",
+            type: "interactive",
+            items: [
+              { text: "повышение НОБР", desc: "ЦБ приказывает банкам прятать больше денег в сейфы; кредитов выдается меньше, денег в экономике становится меньше." },
+              { text: "повышение учётной ставки", desc: "кредиты становятся невероятно дорогими (под 20% годовых), люди перестают их брать, спрос падает, цены останавливаются." },
+              { text: "продажа государственных облигаций", desc: "ЦБ продает бумажки, изымая у населения и банков живые наличные деньги (пылесосит экономику)." }
+            ]
+          },
+          {
+            title: "5. Стимулирующая монетарная политика (при спаде):",
+            desc: "Политика «дешевых денег»: применяется в период тяжелого кризиса и безработицы, чтобы оживить заводы.",
+            type: "interactive",
+            items: [
+              { text: "понижение НОБР", desc: "ЦБ разрешает банкам раздавать все деньги в кредиты, насыщая экономику ликвидностью." },
+              { text: "снижение учётной ставки", desc: "кредиты становятся дешевыми (под 2% годовых), бизнес берет их, строит заводы и нанимает уволенных рабочих." },
+              { text: "покупка государственных облигаций", desc: "ЦБ выкупает свои бумажки обратно, вливая в экономику миллиарды свеженапечатанных купюр." }
+            ]
+          }
+        ]
+      },
+      {
+        title: "Фискальная политика государства",
+        titleDesc: "Фискальная (бюджетно-налоговая) политика – это система мероприятий Правительства, направленная на регулирование экономики через безжалостные изменения налогов и государственных расходов.",
+        categories: [
+          { 
+            title: "1. Понятие фискальной политики.", 
+            desc: "Целенаправленная деятельность Правительства по управлению доходами (налогами) и расходами государственного бюджета.", 
+            type: "static" 
+          },
+          {
+            title: "2. Цели фискальной политики:",
+            desc: "Макроэкономические ориентиры государства.",
+            type: "interactive",
+            items: [
+              { text: "экономический рост", desc: "ускорение ВВП через государственные закупки инфраструктурных проектов." },
+              { text: "полная занятость", desc: "создание государственных рабочих мест для борьбы со структурной безработицей." },
+              { text: "стабильность цен", desc: "укрощение инфляции путем сокращения лишней денежной массы на руках у населения." }
+            ]
+          },
+          {
+            title: "3. Инструменты фискальной политики:",
+            desc: "Рычаги, которые Правительство утверждает в законе о Государственном бюджете.",
+            type: "interactive",
+            items: [
+              { text: "государственные расходы", desc: "деньги, которые правительство тратит на пенсии, зарплаты врачам, строительство дорог и госзакупки вооружения." },
+              { text: "налоги", desc: "главный источник изъятия денег у населения и бизнеса для наполнения казны." }
+            ]
+          },
+          {
+            title: "4. Сдерживающая фискальная политика (при буме):",
+            desc: "Применяется при бешеной инфляции и перегреве: задача – изъять лишние деньги из экономики.",
+            type: "interactive",
+            items: [
+              { text: "сокращение государственных расходов", desc: "государство отменяет строительство новых дорог и урезает премии чиновникам, чтобы они меньше тратили в магазинах." },
+              { text: "повышение налогов", desc: "жесточайшее изъятие доходов: у граждан остается меньше денег на покупки, спрос падает, цены замирают." }
+            ]
+          },
+          {
+            title: "5. Стимулирующая фискальная политика (при спаде):",
+            desc: "Применяется в разгар экономического кризиса: задача – влить в экономику деньги и спасти заводы от банкротства.",
+            type: "interactive",
+            items: [
+              { text: "рост государственных расходов", desc: "правительство начинает гигантские инфраструктурные стройки (как Рузвельт в США), давая миллионам безработных работу и зарплату." },
+              { text: "снижение налогов", desc: "у бизнеса остается масса свободных денег, которые он пускает не в бюджет, а на расширение производства и наем сотрудников." }
+            ]
+          }
+        ]
+      },
+      {
+        title: "Доходы населения и социальная политика",
+        titleDesc: "Социальная политика государства направлена на смягчение неизбежного рыночного неравенства. Без неё рыночная экономика приведет к катастрофической бедности и социальным бунтам.",
+        categories: [
+          {
+            title: "1. Доходы и их измерение:",
+            desc: "Экономические понятия, описывающие материальное благосостояние граждан.",
+            type: "interactive",
+            items: [
+              { text: "определение доходов", desc: "совокупность всех денежных и натуральных средств, полученных человеком или семьей за определенный период времени." },
+              { text: "распределение доходов", desc: "механизм, по которому произведенный ВВП делится между участниками производства (капиталистами и рабочими)." },
+              { text: "дифференциация доходов", desc: "объективно существующий в капитализме разрыв в уровне богатства между богатейшим и беднейшим слоями общества." },
+              { text: "кривая Лоренца", desc: "график, наглядно демонстрирующий степень неравенства в стране (насколько несправедливо распределено богатство)." }
+            ]
+          },
+          {
+            title: "2. Источники доходов населения:",
+            desc: "Каналы, по которым деньги попадают в кошельки граждан.",
+            type: "interactive",
+            items: [
+              { text: "заработная плата", desc: "трудовой доход, который получает абсолютное большинство населения по найму." },
+              { text: "доход от предпринимательства", desc: "прибыль от ведения собственного рискованного бизнеса (дивиденды)." },
+              { text: "государственные пособия, пенсионные выплаты и др.", desc: "трансферты: социальные выплаты из бюджета для нетрудоспособных (пенсионеров, инвалидов)." }
+            ]
+          },
+          {
+            title: "3. Дифференциация населения по уровню доходов:",
+            desc: "Социальные страты по критерию богатства.",
+            type: "interactive",
+            items: [
+              { text: "бедные семьи", desc: "доход ниже прожиточного минимума, хватает лишь на самую простую физическую еду для выживания." },
+              { text: "«малообеспеченные» семьи", desc: "хватает на еду и дешевую одежду, но покупка бытовой техники вызывает огромные трудности." },
+              { text: "«обеспеченные» семьи", desc: "средний класс: свободная покупка недвижимости, автомобилей, возможность качественного отдыха." },
+              { text: "«богатые» семьи", desc: "элита: обладание роскошью, элитной недвижимостью, владение крупным капиталом и бизнесом." }
+            ]
+          },
+          { 
+            title: "4. Проблемы социальной ориентации экономики.", 
+            desc: "Проблема поиска компромисса: если ввести слишком высокие налоги для помощи бедным (социализм), бизнес потеряет мотивацию к работе, и экономика рухнет. Если налоги отменить (дикий капитализм) – бедные устроят революцию.", 
+            type: "static" 
+          },
+          {
+            title: "5. Государственная политика доходов:",
+            desc: "Вмешательство властей ради достижения социальной справедливости.",
+            type: "interactive",
+            items: [
+              { text: "регулирование доходов", desc: "законодательное установление МРОТ (минимального размера оплаты труда), ниже которого нельзя платить." },
+              { text: "индексация доходов", desc: "ежегодное автоматическое повышение пенсий и зарплат бюджетникам на процент официальной инфляции." },
+              { text: "социальная поддержка населения и др.", desc: "выплата материнского капитала, пособий по безработице, субсидии на ЖКХ для малоимущих." }
+            ]
+          }
+        ]
+      },
+      {
+        title: "Налоги",
+        titleDesc: "Налоги – это обязательные, безвозмездные платежи, взимаемые государством с физических и юридических лиц в целях финансового обеспечения деятельности государства.",
+        categories: [
+          { 
+            title: "1. Понятие налога.", 
+            desc: "Обязательный, индивидуально безвозмездный платеж, взимаемый органами власти с граждан и организаций.", 
+            type: "static" 
+          },
+          {
+            title: "2. Структура налога:",
+            desc: "Законодательные элементы, четко описывающие процедуру изъятия денег.",
+            type: "interactive",
+            items: [
+              { text: "объект налогообложения", desc: "то, за что конкретно берут налог: полученный доход, купленный автомобиль, владение земельным участком." },
+              { text: "налоговая база", desc: "стоимостная, физическая или иная характеристика объекта (например, зарплата в 100 тысяч рублей или мощность мотора в 150 л.с.)." },
+              { text: "налоговая ставка и др.", desc: "величина налога, взимаемая с налоговой базы (например, всем известные 13% от дохода физических лиц)." }
+            ]
+          },
+          {
+            title: "3. Виды налогов:",
+            desc: "Важнейшие классификации налогов в экономической теории.",
+            type: "interactive",
+            items: [
+              { text: "по способу изъятия: прямые и косвенные", desc: "прямые изымаются напрямую из доходов и имущества (НДФЛ, налог на квартиру); косвенные невидимо заложены в цену самого товара как надбавка (НДС, акциз)." },
+              { text: "по уровню взимания: федеральные, региональные, местные", desc: "определяет, в чей именно бюджет (Москвы, области или мелкого района) поступят собранные с вас деньги." },
+              { text: "по субъекту-налогоплательщику: налоги с физических лиц, налоги с организаций", desc: "деление на налоги, которые платят обычные граждане, и налоги, которые платит исключительно бизнес (налог на прибыль корпораций)." }
+            ]
+          },
+          {
+            title: "4. Функции налогов:",
+            desc: "Зачем государство забирает наши деньги.",
+            type: "interactive",
+            items: [
+              { text: "фискальная", desc: "самая главная функция: банальное наполнение государственного бюджета (казны) деньгами для оплаты армии и врачей." },
+              { text: "распределительная", desc: "социальная функция: изъятие денег у богатых капиталистов и передача их бедным слоям в виде пенсий и стипендий." },
+              { text: "контрольная и др.", desc: "через налоговые декларации государство точно видит, кто сколько зарабатывает, и контролирует всю экономику." }
+            ]
+          }
+        ]
+      },
+      {
+        title: "Налоговая система Российской Федерации",
+        titleDesc: "Налоговая система РФ – это основанная на законе совокупность взимаемых в стране налогов, сборов, пошлин, а также правил их уплаты и работы налоговых органов.",
+        categories: [
+          { 
+            title: "1. Понятие налоговой системы.", 
+            desc: "Совокупность всех налогов, сборов, принципов и государственных органов, обеспечивающих их законное и своевременное взимание в казну.", 
+            type: "static" 
+          },
+          {
+            title: "2. Субъекты налоговой системы РФ:",
+            desc: "Участники налоговых правоотношений.",
+            type: "interactive",
+            items: [
+              { text: "налогоплательщики", desc: "граждане (физлица) и компании (юрлица), которые по закону обязаны уплачивать налоги со своих доходов и имущества." },
+              { text: "налоговые агенты", desc: "посредники (например, работодатель), которые обязаны удержать налог из зарплаты работника и сами перечислить его в бюджет." },
+              { text: "налоговые органы и др.", desc: "Федеральная налоговая служба (ФНС), осуществляющая жесткий контроль за правильностью исчисления и полнотой уплаты налогов." }
+            ]
+          },
+          {
+            title: "3. Принципы налогообложения в РФ:",
+            desc: "Фундаментальные правила, прописанные в Налоговом кодексе.",
+            type: "interactive",
+            items: [
+              { text: "всеобщность", desc: "налоги обязаны платить абсолютно все граждане и организации, исключений для «элиты» не существует." },
+              { text: "легальность", desc: "ни один налог не может быть введен тайным указом; он должен быть принят законом через Государственную Думу." },
+              { text: "справедливость и др.", desc: "налоги должны быть соразмерны доходам человека, нельзя забирать у бедняка последнее, оставляя его без средств к существованию." }
+            ]
+          },
+          {
+            title: "4. Уровни налоговой системы в РФ:",
+            desc: "Бюджеты, в которые поступают собранные деньги.",
+            type: "interactive",
+            items: [
+              { text: "федеральный", desc: "самые крупные налоги, идущие в общую государственную казну в Москву (идут на армию и космос)." },
+              { text: "региональный", desc: "налоги, остающиеся в бюджете области или края (идут на строительство областных больниц)." },
+              { text: "местный", desc: "налоги, остающиеся в бюджете маленького города или района (идут на уборку снега и фонари)." }
+            ]
+          },
+          { 
+            title: "5. Права и обязанности налогоплательщиков в РФ.", 
+            desc: "Главная обязанность – платить налоги в срок. Главное право – присутствовать при налоговой проверке, требовать соблюдения налоговой тайны и получать налоговые вычеты.", 
+            type: "static" 
+          },
+          {
+            title: "6. Виды налогов в РФ:",
+            desc: "Конкретные примеры налогов по уровням бюджета (часто встречаются в заданиях ЕГЭ).",
+            type: "interactive",
+            items: [
+              { text: "федеральные: НДС, акцизы, НДФЛ и др.", desc: "налог на добавленную стоимость, налог на доходы физических лиц, налог на прибыль организаций, водный налог." },
+              { text: "региональные: на игорный бизнес, транспортный налог и др.", desc: "к ним относятся всего три налога: транспортный, на игорный бизнес и на имущество организаций." },
+              { text: "местные: земельный налог, торговый сбор и др.", desc: "самые мелкие налоги: земельный, налог на имущество физических лиц (наши квартиры) и торговый сбор." }
+            ]
+          }
+        ]
+      },
+      {
+        title: "Государственный бюджет",
+        titleDesc: "Государственный бюджет – это главный финансовый документ страны, представляющий собой сводный план доходов и расходов государства на определенный период (обычно на год).",
+        categories: [
+          { 
+            title: "1. Понятие государственного бюджета.", 
+            desc: "Смета доходов и расходов государства на определенный срок (на год или 3 года), имеющая силу закона.", 
+            type: "static" 
+          },
+          {
+            title: "2. Порядок принятия государственного бюджета в РФ:",
+            desc: "Строгая законодательная процедура (бюджетный процесс).",
+            type: "interactive",
+            items: [
+              { text: "разработка Правительством РФ", desc: "Министерство финансов собирает данные и разрабатывает проект бюджета, планируя, куда потратить деньги." },
+              { text: "принятие Федеральным Собранием РФ", desc: "Государственная Дума детально обсуждает закон о бюджете, вносит поправки и голосует, затем его одобряет Совет Федерации." },
+              { text: "подписание Президентом РФ", desc: "Финальный этап, после которого бюджет вступает в юридическую силу, а его исполнение снова контролирует Правительство." }
+            ]
+          },
+          {
+            title: "3. Структура государственного бюджета:",
+            desc: "Две главные чаши финансовых весов государства.",
+            type: "interactive",
+            items: [
+              { text: "доходная часть", desc: "смета всех денежных средств, которые государство планирует собрать с экономики в свою казну." },
+              { text: "расходная часть", desc: "четкий план того, на какие нужды и министерства эти собранные средства будут потрачены." }
+            ]
+          },
+          {
+            title: "4. Источники доходов государственного бюджета:",
+            desc: "Откуда у государства появляются деньги.",
+            type: "interactive",
+            items: [
+              { text: "налоги", desc: "главный и самый стабильный источник (формирует до 80-90% бюджета в нормальных экономиках)." },
+              { text: "эмиссия денег", desc: "крайняя и опасная мера: включение печатного станка (приводит к тяжелейшей инфляции)." },
+              { text: "внутренние и внешние займы и др.", desc: "государство выпускает облигации, беря в долг у собственных граждан или у иностранных банков (МВФ)." }
+            ]
+          },
+          {
+            title: "5. Статьи расходов государственного бюджета:",
+            desc: "Куда уходят наши налоги.",
+            type: "interactive",
+            items: [
+              { text: "социальная сфера", desc: "выплата государственных пенсий, содержание бесплатных больниц, детских садов и университетов." },
+              { text: "национальная оборона", desc: "закупки танков, ракет, выплата зарплат военнослужащим и полиции для поддержания безопасности." },
+              { text: "обслуживание государственного долга и др.", desc: "выплата процентов по взятым ранее кредитам иностранным банкам и владельцам облигаций." }
+            ]
+          },
+          {
+            title: "6. Состояния государственного бюджета:",
+            desc: "Математическое соотношение доходов и расходов.",
+            type: "interactive",
+            items: [
+              { text: "профицит", desc: "позитивное состояние: доходы казны значительно превышают расходы (государство копит резервы)." },
+              { text: "дефицит", desc: "негативное состояние: расходы больше доходов (денег не хватает, приходится влезать в гигантские долги)." },
+              { text: "сбалансированный бюджет", desc: "доходы идеально равны расходам (наилучшее теоретическое, но редкое на практике состояние)." }
+            ]
+          }
+        ]
+      },
+      {
+        title: "Государственный долг",
+        titleDesc: "Государственный долг – это общая сумма долговых обязательств государства по выпущенным и непогашенным займам, включая начисленные по ним проценты.",
+        categories: [
+          { 
+            title: "1. Понятие государственного долга.", 
+            desc: "Сумма задолженности государства внешним и внутренним кредиторам, накопившаяся за все время существования страны.", 
+            type: "static" 
+          },
+          {
+            title: "2. Причины возникновения государственного долга:",
+            desc: "Почему могущественное государство вынуждено просить деньги в долг.",
+            type: "interactive",
+            items: [
+              { text: "дефицит государственного бюджета", desc: "страна тратит на армию и пенсии больше, чем собирает налогов; нехватку денег приходится покрывать кредитами." },
+              { text: "выпуск государственных ценных бумаг", desc: "Правительство выпускает ОФЗ (облигации федерального займа) и продает их гражданам, обещая вернуть с процентом." },
+              { text: "получение кредитов от международных финансовых организаций и др.", desc: "заимствование миллиардов долларов у МВФ или Всемирного банка в период острого экономического кризиса." }
+            ]
+          },
+          {
+            title: "3. Виды государственного долга:",
+            desc: "Кому именно должна страна.",
+            type: "interactive",
+            items: [
+              { text: "внутренний", desc: "долг государства перед собственными гражданами и национальными коммерческими банками (выражен в рублях)." },
+              { text: "внешний", desc: "опасный долг перед иностранными государствами, фондами и международными организациями (выражен в иностранной валюте)." }
+            ]
+          },
+          {
+            title: "4. Источники внутреннего долга:",
+            desc: "Из чего конкретно складывается внутренний долг.",
+            type: "interactive",
+            items: [
+              { text: "государственные облигации", desc: "бумаги, проданные населению и бизнесу; государство обязуется выкупить их обратно через 10 лет." },
+              { text: "кредиты от коммерческих банков", desc: "прямые банковские займы, взятые Правительством у крупных банков (например, у Сбербанка)." },
+              { text: "долги государственных внебюджетных фондов и др.", desc: "задолженности Пенсионного фонда перед пенсионерами в случае нехватки там денег." }
+            ]
+          },
+          {
+            title: "5. Способы управления государственным долгом:",
+            desc: "Методы, с помощью которых Правительство пытается не обанкротиться.",
+            type: "interactive",
+            items: [
+              { text: "реструктуризация", desc: "просьба к кредиторам пересмотреть условия займа: отсрочить выплату долга на 5 лет или списать часть процентов." },
+              { text: "конверсия", desc: "изменение доходности уже выпущенных облигаций (обычно государство принудительно снижает по ним процент)." },
+              { text: "консолидация и др.", desc: "объединение нескольких мелких старых долгов в один крупный новый кредит (рефинансирование) с изменением срока." }
+            ]
+          },
+          {
+            title: "6. Последствия высокого государственного долга:",
+            desc: "Угрозы для экономики при жизни в долг.",
+            type: "interactive",
+            items: [
+              { text: "отток части ВВП на обслуживание долга", desc: "вместо того чтобы строить новые школы, государство вынуждено отдавать миллиарды из налогов на выплату процентов кредиторам." },
+              { text: "сокращение инвестиций в реальный сектор экономики (эффект вытеснения)", desc: "покупая надежные государственные облигации, граждане не вкладывают деньги в заводы и фабрики, лишая их финансирования." },
+              { text: "возникновение инфляционных рисков и др.", desc: "если платить по долгам нечем, правительство может тайно включить печатный станок, что мгновенно обесценит деньги населения." }
+            ]
+          }
+        ]
+      },
+      {
+        title: "Мировая экономика",
+        titleDesc: "Мировая экономика – это противоречивая, глобальная система взаимосвязанных национальных хозяйств, участвующих в международном разделении труда и связанных системой международных экономических отношений.",
+        categories: [
+          { 
+            title: "1. Понятие мировой экономики.", 
+            desc: "Совокупность всех национальных экономик мира, тесно связанных между собой международным разделением труда и движением капиталов.", 
+            type: "static" 
+          },
+          {
+            title: "2. Субъекты мировой экономики:",
+            desc: "Крупнейшие игроки на глобальной геополитической арене.",
+            type: "interactive",
+            items: [
+              { text: "национальные хозяйства", desc: "отдельные суверенные государства (США, Китай, Россия), защищающие свои внутренние рынки." },
+              { text: "транснациональные корпорации", desc: "огромные коммерческие фирмы (ТНК), заводы и центры продаж которых разбросаны по десяткам стран мира." },
+              { text: "наднациональные экономические организации и др.", desc: "международные институты, диктующие правила торговли для всех стран (ВТО, Международный Валютный Фонд)." }
+            ]
+          },
+          {
+            title: "3. Международное разделение труда как основа мировой экономики и его типы:",
+            desc: "Специализация стран на производстве тех товаров, которые им делать дешевле и выгоднее всего.",
+            type: "interactive",
+            items: [
+              { text: "общее", desc: "деление стран на крупные сферы: индустриальные (заводы), аграрные (зерно) и сырьевые (добыча нефти)." },
+              { text: "частное", desc: "специализация страны на конкретной узкой отрасли (например, Япония производит автомобили и электронику)." },
+              { text: "единичное", desc: "специализация отдельного иностранного завода на производстве лишь одной детали для глобального продукта (например, экранов для iPhone)." }
+            ]
+          },
+          {
+            title: "4. Элементы системы мировой экономики:",
+            desc: "Потоки, связывающие страны в единый организм.",
+            type: "interactive",
+            items: [
+              { text: "международная торговля товарами и услугами", desc: "экспорт и импорт сырья, продовольствия, машин, а также мировой туризм и грузоперевозки." },
+              { text: "международные валютные отношения", desc: "система взаимных расчетов, установление курсов обмена национальных валют (доллары, евро)." },
+              { text: "международное движение капитала и др.", desc: "перетекание инвестиций: американская корпорация строит свой новый завод на территории Китая." }
+            ]
+          }
+        ]
+      },
+      {
+        title: "Мировая/Международная торговля",
+        titleDesc: "Международная торговля – это система международных товарно-денежных отношений, складывающаяся из внешней торговли всех стран мира (глобальный обмен товарами и услугами).",
+        categories: [
+          { 
+            title: "1. Понятие мировой торговли.", 
+            desc: "Система товарно-денежных отношений, обмен товарами и услугами между государственно-национальными хозяйствами.", 
+            type: "static" 
+          },
+          {
+            title: "2. Теории возникновения международной торговли:",
+            desc: "Научные объяснения того, почему странам выгодно торговать, а не производить всё самим.",
+            type: "interactive",
+            items: [
+              { text: "теория абсолютных преимуществ", desc: "страна экспортирует то, что производит дешевле всех в мире (например, бананы в Африке из-за теплого климата)." },
+              { text: "теория относительных преимуществ", desc: "даже если страна производит всё дороже всех, ей выгодно специализироваться на том, в чем ее отставание наименьшее (теория Д. Рикардо)." },
+              { text: "меркантилизм", desc: "старая теория: страна должна любой ценой максимизировать экспорт (продавать) и минимизировать импорт (покупать), чтобы копить золото." }
+            ]
+          },
+          {
+            title: "3. Показатели мировой торговли:",
+            desc: "Как оценивают интенсивность торговли страны.",
+            type: "interactive",
+            items: [
+              { text: "внешнеторговый оборот", desc: "математическая сумма стоимостей экспорта и импорта страны за один финансовый год." },
+              { text: "импорт", desc: "ввоз в страну иностранных товаров и услуг для реализации их на внутреннем рынке." },
+              { text: "экспорт и др.", desc: "вывоз за границу товаров, произведенных в данной стране, для продажи иностранцам." }
+            ]
+          },
+          {
+            title: "4. Виды мировой торговли (в зависимости от товарной специализации):",
+            desc: "Чем именно торгуют государства.",
+            type: "interactive",
+            items: [
+              { text: "торговля готовой продукцией", desc: "продажа полностью завершенных, высокотехнологичных товаров (автомобили, смартфоны, одежда)." },
+              { text: "торговля комплектным оборудованием", desc: "продажа целых заводов, турбин и сложных технологических производственных линий под ключ." },
+              { text: "торговля сырьём и др.", desc: "самый простой вид торговли (доминирует у отсталых стран): экспорт сырой нефти, руды, леса-кругляка и зерна." }
+            ]
+          },
+          {
+            title: "5. Направления внешнеторговой политики государства:",
+            desc: "Два принципиально разных пути поведения страны на международном рынке.",
+            type: "interactive",
+            items: [
+              { text: "протекционизм", desc: "жесткая защита внутренних производителей от иностранных конкурентов с помощью введения высоких таможенных пошлин на ввоз товаров." },
+              { text: "фритредерство", desc: "политика абсолютно свободной торговли, полная отмена таможенных пошлин и открытие границ для иностранных корпораций." }
+            ]
+          },
+          {
+            title: "6. Методы внешнеторговой политики государства:",
+            desc: "Инструменты, которыми государство защищает (или открывает) свой рынок.",
+            type: "interactive",
+            items: [
+              { text: "тарифные", desc: "применение таможенных пошлин: искусственное обложение ввозимых иномарок налогом, чтобы они стали дороже отечественных авто." },
+              { text: "нетарифные", desc: "скрытые барьеры: установление жестких квот (нельзя ввезти более 1000 машин в год), эмбарго (полный запрет) или жесткие санитарные стандарты." }
+            ]
+          }
+        ]
+      },
+      {
+        title: "Валютный рынок",
+        titleDesc: "Валютный рынок – это специфический сегмент мирового финансового рынка, на котором осуществляются операции по купле-продаже иностранной валюты и формируются обменные курсы.",
+        categories: [
+          { 
+            title: "1. Понятие валютного рынка.", 
+            desc: "Сфера экономических отношений, где осуществляются сделки по покупке, продаже и обмену иностранной валюты.", 
+            type: "static" 
+          },
+          {
+            title: "2. Участники валютного рынка:",
+            desc: "Крупные игроки, торгующие деньгами.",
+            type: "interactive",
+            items: [
+              { text: "центральные банки", desc: "главные игроки: выходят на рынок с валютными интервенциями (продают миллиарды долларов), чтобы спасти курс национальной валюты от обрушения." },
+              { text: "коммерческие банки", desc: "проводят валютные операции по поручению своих клиентов (компаний) или торгуют валютой ради собственной спекулятивной прибыли." },
+              { text: "валютные биржи и др.", desc: "специализированные торговые площадки, организующие инфраструктуру для честных торгов и устанавливающие официальный курс." }
+            ]
+          },
+          {
+            title: "3. Функции валютного рынка:",
+            desc: "Для чего нужны обменные пункты и биржи в мировых масштабах.",
+            type: "interactive",
+            items: [
+              { text: "формирование рыночной цены валют", desc: "стихийное установление справедливого, плавающего курса (например, курса рубля к доллару) под влиянием спроса и предложения." },
+              { text: "обслуживание международного оборота товаров и услуг", desc: "позволяет российскому импортеру легко купить за рубли евро, чтобы расплатиться за станки в Германии." },
+              { text: "извлечение спекулятивной прибыли и др.", desc: "профессиональные трейдеры зарабатывают огромные деньги, угадывая колебания курсов (купил доллар дешево – продал дорого)." }
+            ]
+          },
+          {
+            title: "4. Виды валют (по режиму применения):",
+            desc: "Насколько свободно можно расплатиться этой валютой в другой стране.",
+            type: "interactive",
+            items: [
+              { text: "свободно конвертируемые", desc: "самые сильные валюты (доллар, евро): их принимают к оплате и обменивают в любой стране мира без ограничений со стороны властей." },
+              { text: "частично конвертируемые", desc: "валюты, обмен которых ограничен государством для определенных видов операций или для граждан (например, рубль)." },
+              { text: "неконвертируемые", desc: "валюты полностью закрытых стран, которые невозможно обменять на иностранные деньги ни при каких условиях (валюта Северной Кореи)." }
+            ]
+          },
+          {
+            title: "5. Причины изменения валютного курса:",
+            desc: "Факторы, из-за которых национальная валюта стремительно падает или укрепляется.",
+            type: "interactive",
+            items: [
+              { text: "изменение импортных и экспортных цен", desc: "если мировые цены на нефть падают, страна получает мало долларов, возникает дефицит валюты, и курс национальных денег рушится." },
+              { text: "темпы экономического роста", desc: "сильная, быстрорастущая экономика привлекает иностранных инвесторов, которые скупают национальную валюту, повышая ее ценность." },
+              { text: "ожидания хозяйствующих субъектов и др.", desc: "фактор паники: если люди ждут политического кризиса или войны, они массово скупают доллары, обрушая курс родной валюты." }
+            ]
+          }
+        ]
+      }
+    ];
+
+    // --- ЛОГИКА ИНТЕРФЕЙСА ---
+    const htmlEl = document.documentElement;
+    const splashScreen = document.getElementById('splash-screen');
+    const appUi = document.getElementById('app-ui');
+    const btnStart = document.getElementById('btn-start');
+    const btnTheme = document.getElementById('btn-theme');
+    const btnFullscreen = document.getElementById('btn-fullscreen');
+    
+    // Кнопки навигации
+    const btnSkipPlan = document.getElementById('btn-skip-plan');
+    const btnPrevPlan = document.getElementById('btn-prev-plan');
+    const btnNextVictory = document.getElementById('btn-next-victory');
+    
+    const workspaceContainer = document.getElementById('workspace');
+    const bankContainer = document.getElementById('bank-items');
+    const termsLeftEl = document.getElementById('terms-left');
+    const victoryMsg = document.getElementById('victory-msg');
+    const instruction = document.getElementById('instruction');
+    const subtitleEl = document.getElementById('header-subtitle');
+
+    let currentTheme = 'light';
+    let currentMode = 'easy'; // 'easy' - только подпункты, 'hard' - 1 и 2 уровень
+    let currentPlanIndex = 0;
+    let bankTerms = [];
+    let selectedTermId = null;
+    let audioCtx = null;
+    let hasInteracted = false;
+
+    // Аудио движок (Приятный "Дзинь")
+    function initAudio() {
+      if (!audioCtx) {
+        const AudioContext = window.AudioContext || window.webkitAudioContext;
+        if (AudioContext) audioCtx = new AudioContext();
+      }
+      if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+    }
+
+    function playSuccessSound() {
+      if (!audioCtx) return;
+      try {
+        const playBell = (freq, delay) => {
+          const osc = audioCtx.createOscillator();
+          const gainNode = audioCtx.createGain();
+          osc.type = 'sine';
+          osc.frequency.value = freq;
+          
+          gainNode.gain.setValueAtTime(0, audioCtx.currentTime + delay);
+          gainNode.gain.linearRampToValueAtTime(0.3, audioCtx.currentTime + delay + 0.02);
+          gainNode.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + delay + 0.6);
+          
+          osc.connect(gainNode);
+          gainNode.connect(audioCtx.destination);
+          
+          osc.start(audioCtx.currentTime + delay);
+          osc.stop(audioCtx.currentTime + delay + 0.6);
+        };
+        
+        playBell(1046.50, 0); // Нота C6
+        playBell(1318.51, 0); // Нота E6
+      } catch(e) { console.warn("Audio error", e); }
+    }
+
+    window.toggleInfo = function(id) {
+      const el = document.getElementById(id);
+      if (el) el.classList.toggle('active');
+    };
+
+    // Переключение режимов
+    document.getElementById('mode-easy').addEventListener('click', () => {
+       if (currentMode === 'easy') return;
+       currentMode = 'easy';
+       document.getElementById('mode-easy').classList.add('active');
+       document.getElementById('mode-hard').classList.remove('active');
+       loadPlan(currentPlanIndex);
+    });
+
+    document.getElementById('mode-hard').addEventListener('click', () => {
+       if (currentMode === 'hard') return;
+       currentMode = 'hard';
+       document.getElementById('mode-hard').classList.add('active');
+       document.getElementById('mode-easy').classList.remove('active');
+       loadPlan(currentPlanIndex);
+    });
+
+    // --- ГЕНЕРАЦИЯ ПЛАНА ---
+    function loadPlan(index) {
+      const plan = allPlans[index];
+      
+      subtitleEl.textContent = `План ${index + 1} из ${allPlans.length}: ${plan.title}`;
+      
+      let wsHTML = `
+        <div class="tree-root">
+          ${plan.title}
+          <button class="info-toggle" onclick="toggleInfo('info-main')" title="Что это?">
+            <svg><use href="#icon-info"></use></svg>
+          </button>
+        </div>
+        <div class="info-panel root-info" id="info-main">${plan.titleDesc}</div>
+        <div class="tree-container">
+      `;
+
+      bankTerms = [];
+      let termIdCounter = 1; // Защита от бага нуля
+
+      plan.categories.forEach((cat, catIndex) => {
+        const catId = `cat-${index}-${catIndex}`;
+        const catRootId = `root-${index}-${catIndex}`;
+        
+        wsHTML += `<div class="tree-category">`;
+
+        // В сложном режиме ВСЕ пункты первого уровня становятся слотами
+        if (currentMode === 'hard') {
+            let cleanTitle = cat.title.replace(/^\d+\.\s*/, '').replace(/[:.]$/, '');
+            // Переводим первую букву в строчную
+            cleanTitle = cleanTitle.charAt(0).toLowerCase() + cleanTitle.slice(1);
+            
+            const tId = termIdCounter++;
+            
+            bankTerms.push({
+                id: tId,
+                cat: catRootId,
+                text: cleanTitle,
+                desc: cat.desc || '',
+                fullTitle: cat.title,
+                isLevel1: true
+            });
+            
+            wsHTML += `
+              <div class="category-title-wrapper">
+                <div class="slot category-slot" data-cat="${catRootId}" data-filled="false">Пункт 1 уровня</div>
+              </div>
+            `;
+        } else {
+            // В легком режиме пункты 1 уровня отображаются статично
+            wsHTML += `
+              <div class="category-title">
+                ${cat.title}
+                ${cat.desc ? `<button class="info-toggle" onclick="toggleInfo('info-${catId}')" title="Справка"><svg><use href="#icon-info"></use></svg></button>` : ''}
+              </div>
+              ${cat.desc ? `<div class="info-panel" id="info-${catId}">${cat.desc}</div>` : ''}
+            `;
+        }
+
+        // Подпункты всегда генерируются как слоты (если они есть)
+        if (cat.type === 'interactive' && cat.items) {
+          wsHTML += `<div class="slots-container">`;
+          cat.items.forEach(item => {
+            const tId = termIdCounter++;
+            bankTerms.push({
+              id: tId,
+              cat: catId,
+              text: item.text,
+              desc: item.desc,
+              isLevel1: false
+            });
+            wsHTML += `
+              <div class="slot-wrapper">
+                <div class="slot" data-cat="${catId}" data-filled="false">Подпункт</div>
+              </div>
+            `;
+          });
+          wsHTML += `</div>`;
+        }
+        wsHTML += `</div>`;
+      });
+
+      wsHTML += `</div>`;
+      workspaceContainer.innerHTML = wsHTML;
+
+      // Перемешиваем банк
+      bankTerms.sort(() => Math.random() - 0.5);
+      
+      // Сброс UI (Инструкция остается скрытой, если пользователь уже взаимодействовал)
+      selectedTermId = null;
+      victoryMsg.style.display = 'none';
+      bankContainer.style.display = 'flex';
+
+      renderBank();
+      bindSlotEvents();
+    }
+
+    // Навигация по планам
+    function loadNextPlan() {
+      currentPlanIndex = (currentPlanIndex + 1) % allPlans.length;
+      loadPlan(currentPlanIndex);
+    }
+    
+    function loadPrevPlan() {
+      currentPlanIndex = (currentPlanIndex - 1 + allPlans.length) % allPlans.length;
+      loadPlan(currentPlanIndex);
+    }
+
+    btnSkipPlan.addEventListener('click', () => {
+      initAudio();
+      loadNextPlan();
+    });
+
+    btnPrevPlan.addEventListener('click', () => {
+      initAudio();
+      loadPrevPlan();
+    });
+
+    btnNextVictory.addEventListener('click', () => {
+      loadNextPlan();
+    });
+
+    // --- ЛОГИКА ИГРЫ ---
+    function renderBank() {
+      bankContainer.innerHTML = '';
+      termsLeftEl.textContent = bankTerms.length;
+
+      if (bankTerms.length === 0) {
+        bankContainer.style.display = 'none';
+        victoryMsg.style.display = 'flex';
+        return;
+      }
+
+      bankTerms.forEach(term => {
+        const div = document.createElement('div');
+        div.className = `term-item ${selectedTermId === term.id ? 'selected' : ''}`;
+        div.textContent = term.text;
+        div.dataset.id = term.id;
+        div.addEventListener('click', () => selectTerm(term.id));
+        bankContainer.appendChild(div);
+      });
+    }
+
+    function selectTerm(id) {
+      if (!hasInteracted) {
+        hasInteracted = true;
+        document.getElementById('instruction').classList.add('hidden');
+        document.getElementById('instruction-bar').classList.add('compact');
+      }
+
+      if (selectedTermId === id) {
+        selectedTermId = null;
+      } else {
+        selectedTermId = id;
+      }
+      
+      renderBank();
+      
+      const slots = document.querySelectorAll('.slot');
+      slots.forEach(slot => {
+        if (slot.dataset.filled === "false") {
+          slot.classList.toggle('highlight', selectedTermId !== null);
+        }
+      });
+    }
+
+    function bindSlotEvents() {
+      const slots = document.querySelectorAll('.slot');
+      slots.forEach(slot => {
+        slot.addEventListener('click', () => {
+          if (!hasInteracted) {
+            hasInteracted = true;
+            document.getElementById('instruction').classList.add('hidden');
+            document.getElementById('instruction-bar').classList.add('compact');
+          }
+
+          // Возврат в банк
+          if (slot.dataset.filled === "true") {
+            const returnedTerm = {
+              id: parseInt(slot.dataset.termId),
+              cat: slot.dataset.cat,
+              text: slot.dataset.originalText,
+              desc: slot.dataset.desc,
+              fullTitle: slot.dataset.fullTitle,
+              isLevel1: slot.dataset.isLevel1 === "true"
+            };
+            bankTerms.push(returnedTerm);
+            
+            slot.dataset.filled = "false";
+            slot.dataset.termId = "";
+            slot.dataset.desc = "";
+            slot.dataset.originalText = "";
+            slot.dataset.fullTitle = "";
+            slot.dataset.isLevel1 = "";
+            
+            const isLevel1Slot = slot.classList.contains('category-slot');
+            slot.textContent = isLevel1Slot ? "Пункт 1 уровня" : "Подпункт";
+            slot.className = isLevel1Slot ? "slot category-slot" : "slot"; 
+            
+            const panel = slot.parentNode.querySelector('.info-panel');
+            if (panel) panel.remove();
+            
+            renderBank();
+            if(navigator.vibrate) navigator.vibrate(20);
+            return;
+          }
+
+          if (selectedTermId === null) return;
+
+          const termObj = bankTerms.find(t => t.id === selectedTermId);
+          
+          if (slot.dataset.cat === termObj.cat) {
+            // УСПЕХ
+            slot.dataset.originalText = termObj.text;
+            slot.dataset.fullTitle = termObj.fullTitle || "";
+            slot.dataset.isLevel1 = termObj.isLevel1 || false;
+            
+            if (termObj.isLevel1) {
+              slot.innerHTML = `
+                <div class="slot-content">
+                  <span class="slot-text">${termObj.fullTitle}</span>
+                  ${termObj.desc ? `<button class="info-toggle" title="Посмотреть определение"><svg><use href="#icon-info"></use></svg></button>` : ''}
+                </div>
+              `;
+              slot.className = "slot filled category-slot-filled"; 
+            } else {
+              slot.innerHTML = `
+                <div class="slot-content">
+                  <span class="slot-text">${termObj.text}</span>
+                  ${termObj.desc ? `<button class="info-toggle" title="Посмотреть определение"><svg><use href="#icon-info"></use></svg></button>` : ''}
+                </div>
+              `;
+              slot.className = "slot filled"; 
+            }
+            
+            slot.dataset.filled = "true";
+            slot.dataset.termId = termObj.id;
+            slot.dataset.desc = termObj.desc;
+            
+            if (termObj.desc) {
+              const infoPanel = document.createElement('div');
+              infoPanel.className = 'info-panel';
+              infoPanel.textContent = termObj.desc;
+              slot.parentNode.appendChild(infoPanel);
+
+              const btnInfo = slot.querySelector('.info-toggle');
+              if(btnInfo) {
+                btnInfo.addEventListener('click', (e) => {
+                  e.stopPropagation();
+                  infoPanel.classList.toggle('active');
+                });
+              }
+            }
+
+            playSuccessSound();
+            if (navigator.vibrate) navigator.vibrate(30);
+            
+            bankTerms = bankTerms.filter(t => t.id !== selectedTermId);
+            selectedTermId = null;
+            
+            slots.forEach(s => s.classList.remove('highlight'));
+            renderBank();
+          } else {
+            // ОШИБКА
+            slot.classList.remove('highlight');
+            slot.classList.remove('error-anim');
+            void slot.offsetWidth; 
+            slot.classList.add('error-anim');
+            if(navigator.vibrate) navigator.vibrate([50, 100]); 
+          }
+        });
+      });
+    }
+
+    // --- СИСТЕМНЫЕ ФУНКЦИИ ---
+    function requestFullScreenSafe() {
+      try {
+        if (!document.fullscreenElement && !document.webkitFullscreenElement) {
+          // Безопасный вызов полноэкранного режима, исключающий падение в Safari/iOS
+          if (htmlEl.requestFullscreen) {
+            const req = htmlEl.requestFullscreen();
+            if (req && typeof req.catch === 'function') req.catch(() => {});
+          } else if (htmlEl.webkitRequestFullscreen) {
+            htmlEl.webkitRequestFullscreen(); 
+          }
+        }
+      } catch (e) {
+        console.warn("Fullscreen API не поддерживается:", e);
+      }
+    }
+
+    function toggleFullScreen() {
+      try {
+        if (!document.fullscreenElement && !document.webkitFullscreenElement) requestFullScreenSafe();
+        else {
+          if (document.exitFullscreen) document.exitFullscreen();
+          else if (document.webkitExitFullscreen) document.webkitExitFullscreen();
+        }
+      } catch (e) {}
+    }
+
+    btnStart.addEventListener('click', () => {
+      try {
+        initAudio();
+        requestFullScreenSafe();
+      } catch (e) {
+        console.error("Ошибка инициализации:", e);
+      }
+      
+      // Гарантированный запуск тренажера
+      splashScreen.classList.add('hidden');
+      setTimeout(() => {
+        splashScreen.style.display = 'none';
+        appUi.classList.add('visible');
+        loadPlan(currentPlanIndex);
+      }, 500);
+    });
+
+    btnFullscreen.addEventListener('click', toggleFullScreen);
+
+    const updateFullscreenIcon = () => {
+      const isFull = document.fullscreenElement || document.webkitFullscreenElement;
+      document.getElementById('icon-fullscreen-use').setAttribute('href', isFull ? '#icon-minimize' : '#icon-maximize');
+    };
+    document.addEventListener('fullscreenchange', updateFullscreenIcon);
+    document.addEventListener('webkitfullscreenchange', updateFullscreenIcon);
+
+    btnTheme.addEventListener('click', () => {
+      currentTheme = currentTheme === 'light' ? 'dark' : 'light';
+      htmlEl.setAttribute('data-theme', currentTheme);
+      document.getElementById('icon-theme-use').setAttribute('href', currentTheme === 'light' ? '#icon-moon' : '#icon-sun');
+    });
+
+  </script>
+</body>
+</html>
